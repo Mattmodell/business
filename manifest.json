@@ -1,0 +1,17 @@
+{
+  "name": "Workshop Pro — Hibadiagnosztika",
+  "short_name": "Workshop Pro",
+  "description": "Műhely-diagnosztika, robbantott ábrák és lépésről lépésre hibamegoldó",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e13",
+  "theme_color": "#0b0e13",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%23131821'/%3E%3Cpath d='M365 147a96 96 0 0 0-128-10l48 48-34 34-48-48a96 96 0 0 0 10 128c30 30 74 37 111 20l87 87a24 24 0 0 0 34-34l-87-87c17-37 10-81-20-111z' fill='%233b82f6'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
