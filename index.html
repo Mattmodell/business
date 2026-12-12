@@ -708,6 +708,70 @@
       display: none;
     }
 
+    .ref-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-top: 0.55rem;
+    }
+
+    .ref-tab {
+      width: auto;
+      min-height: 38px;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.84rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .ref-tab.active {
+      background: var(--accent-soft);
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .ref-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      margin-top: 0.45rem;
+    }
+
+    .ref-item-actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      all: unset;
+      cursor: pointer;
+      min-height: 30px;
+      padding: 0 0.55rem;
+      border-radius: 8px;
+      background: var(--surface-3);
+      border: 1px solid #384761;
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -733,7 +797,7 @@
   <div class="header">
     <div>
       <h1>Workshop Pro — Hibadiagnosztika</h1>
-      <p class="subtitle">Robbantott ábrák, triázs, mérési napló, munkalap és lépésről lépésre hibamegoldó.</p>
+      <p class="subtitle">Robbantott ábrák, triázs, mérési napló, munkalap, műhely-puska és bevált tippek.</p>
     </div>
     <div class="header-actions">
       <span id="planBadge" class="plan-badge">Ingyenes próba (3/3)</span>
@@ -882,6 +946,24 @@
       </div>
 
       <div class="box" style="margin-bottom:0;">
+        <strong>Műhely-puska &amp; Bevált tippek</strong>
+        <div class="ref-tabs">
+          <button type="button" class="ref-tab active" data-ref="bearings">Csapágyak</button>
+          <button type="button" class="ref-tab" data-ref="torque">Menet / Nyomaték</button>
+          <button type="button" class="ref-tab" data-ref="tips">Saját tippek</button>
+        </div>
+
+        <input id="refSearch" type="text" placeholder="Szűrés (pl. 6001, M6, ratchet)..." style="margin-top:0.55rem; min-height:40px; font-size:0.88rem;" />
+
+        <div id="tipAddRow" style="display:none; margin-top:0.5rem;">
+          <input id="newTipText" type="text" placeholder="Új bevált műhely-trükk mentése..." style="min-height:40px; font-size:0.88rem;" />
+          <button type="button" class="secondary" id="saveTipBtn" style="margin-top:0.45rem; min-height:38px; font-size:0.84rem;">+ Tipp mentése</button>
+        </div>
+
+        <div id="refList"></div>
+      </div>
+
+      <div class="box" style="margin-bottom:0;">
         <div class="chat-header">
           <strong>Munkalap / Alkatrész-összefoglaló</strong>
           <button type="button" class="link-btn" id="copySheetBtn">Másolás</button>
@@ -936,6 +1018,29 @@
     const STORAGE_CASES = "diag_tool_saved_cases_v2";
     const STORAGE_AUTH = "workshop_pro_auth_v1";
     const STORAGE_TRIAL = "workshop_pro_trial_used_v1";
+    const STORAGE_TIPS = "workshop_pro_custom_tips_v1";
+
+    const BEARINGS_REF = [
+      { title: "608 (8×22×7 mm)", info: "Gördeszka, görkorcsolya, kis forgórészek" },
+      { title: "6000 (10×26×8 mm)", info: "Kisebb agyak, tengelyek, segédhajtások" },
+      { title: "6001 (12×28×8 mm)", info: "Kerékagy, váltógörgő / ház csapágy" },
+      { title: "6002 (15×32×9 mm)", info: "Tengely / csapágyház, könnyebb hajtás" },
+      { title: "6201 (12×32×10 mm)", info: "Nagyobb terhelésű 12 mm-es tengely" },
+      { title: "6202 (15×35×11 mm)", info: "Villanymotor, hajtómű, ipari/műhely tengely" },
+      { title: "6800 (10×19×5 mm)", info: "Vékonyfalú kerékagy / szabadonfutó" },
+      { title: "6802 (15×24×5 mm)", info: "Vékonyfalú csapágy, középcsapágy/agy" },
+      { title: "6900 (10×22×6 mm)", info: "Kerékagy / forgáspont" },
+      { title: "6902 (15×28×7 mm)", info: "Kerékagy / lengőkar / segédhajtás" }
+    ];
+
+    const TORQUE_REF = [
+      { title: "M4 (8.8 acél)", info: "Irányérték: ~2.7–3.0 Nm (alu: ~1.5 Nm)" },
+      { title: "M5 (8.8 acél)", info: "Irányérték: ~5.4–6.0 Nm (alu/finom: 4–5 Nm)" },
+      { title: "M6 (8.8 acél)", info: "Irányérték: ~9.0–10.0 Nm (alu/finom: 5–8 Nm)" },
+      { title: "M8 (8.8 acél)", info: "Irányérték: ~22–25 Nm (alu/féknyereg: 10–18 Nm)" },
+      { title: "M10 (8.8 acél)", info: "Irányérték: ~44–49 Nm (mindig gyári adat szerint)" },
+      { title: "M12 (8.8 acél)", info: "Irányérték: ~75–85 Nm (mindig gyári adat szerint)" }
+    ];
 
     const planBadge = document.getElementById("planBadge");
     const openAccountBtn = document.getElementById("openAccountBtn");
@@ -975,6 +1080,11 @@
     const buildSheetBtn = document.getElementById("buildSheetBtn");
     const copySheetBtn = document.getElementById("copySheetBtn");
     const sheetPreview = document.getElementById("sheetPreview");
+    const refSearch = document.getElementById("refSearch");
+    const tipAddRow = document.getElementById("tipAddRow");
+    const newTipText = document.getElementById("newTipText");
+    const saveTipBtn = document.getElementById("saveTipBtn");
+    const refList = document.getElementById("refList");
     const sendWithMeasuresBtn = document.getElementById("sendWithMeasuresBtn");
     const statusPill = document.getElementById("statusPill");
     const startBtn = document.getElementById("startBtn");
@@ -993,6 +1103,7 @@
     let stepsState = [];
     let measuresState = [];
     let detectedCodes = [];
+    let activeRefTab = "bearings";
     const selectedTriage = new Set();
 
     let authState = { email: "", pass: "", role: "trial", plan: "Ingyenes próba" };
@@ -1391,6 +1502,126 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       renderMeasures();
     });
 
+    function getCustomTips() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_TIPS) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setCustomTips(arr) {
+      localStorage.setItem(STORAGE_TIPS, JSON.stringify(arr));
+    }
+
+    function appendToDesc(snippet) {
+      const descArea = document.getElementById("desc");
+      descArea.value = descArea.value.trim()
+        ? `${descArea.value.trim()}\n${snippet}`
+        : snippet;
+      descArea.focus();
+    }
+
+    function renderReference() {
+      const q = (refSearch.value || "").trim().toLowerCase();
+      tipAddRow.style.display = activeRefTab === "tips" ? "block" : "none";
+      refList.innerHTML = "";
+
+      if (activeRefTab === "bearings" || activeRefTab === "torque") {
+        const source = activeRefTab === "bearings" ? BEARINGS_REF : TORQUE_REF;
+        const filtered = source.filter(item =>
+          !q || item.title.toLowerCase().includes(q) || item.info.toLowerCase().includes(q)
+        );
+        if (!filtered.length) {
+          refList.innerHTML = '<span class="hint">Nincs találat erre a szűrőre.</span>';
+          return;
+        }
+        filtered.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "ref-item";
+          row.innerHTML = `<div><strong>${escapeHtml(item.title)}</strong><div class="hint" style="margin-top:0.1rem;">${escapeHtml(item.info)}</div></div>`;
+          const actions = document.createElement("div");
+          actions.className = "ref-item-actions";
+
+          const addDescBtn = document.createElement("button");
+          addDescBtn.type = "button";
+          addDescBtn.className = "mini-btn";
+          addDescBtn.textContent = "+ Leírásba";
+          addDescBtn.addEventListener("click", () => appendToDesc(`${item.title} (${item.info})`));
+
+          const imgBtn = document.createElement("a");
+          imgBtn.className = "mini-btn";
+          imgBtn.style.textDecoration = "none";
+          imgBtn.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(item.title + " bearing OR diagram");
+          imgBtn.target = "_blank";
+          imgBtn.rel = "noopener noreferrer";
+          imgBtn.textContent = "Kép";
+
+          actions.appendChild(addDescBtn);
+          actions.appendChild(imgBtn);
+          row.appendChild(actions);
+          refList.appendChild(row);
+        });
+        return;
+      }
+
+      const tips = getCustomTips();
+      const filteredTips = tips.filter(t => !q || t.toLowerCase().includes(q));
+      if (!filteredTips.length) {
+        refList.innerHTML = '<span class="hint">Még nincs mentett saját tipp. Adj hozzá egyet felül!</span>';
+        return;
+      }
+
+      filteredTips.forEach((tipText, idx) => {
+        const row = document.createElement("div");
+        row.className = "ref-item";
+        row.innerHTML = `<div>${escapeHtml(tipText)}</div>`;
+        const actions = document.createElement("div");
+        actions.className = "ref-item-actions";
+
+        const useBtn = document.createElement("button");
+        useBtn.type = "button";
+        useBtn.className = "mini-btn";
+        useBtn.textContent = "+ Leírásba";
+        useBtn.addEventListener("click", () => appendToDesc(`Bevált tipp: ${tipText}`));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-del";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          const next = getCustomTips().filter((_, i) => i !== idx);
+          setCustomTips(next);
+          renderReference();
+        });
+
+        actions.appendChild(useBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+        refList.appendChild(row);
+      });
+    }
+
+    document.querySelectorAll(".ref-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".ref-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeRefTab = tab.dataset.ref;
+        renderReference();
+      });
+    });
+
+    refSearch.addEventListener("input", renderReference);
+
+    saveTipBtn.addEventListener("click", () => {
+      const val = newTipText.value.trim();
+      if (!val) return;
+      const next = [val, ...getCustomTips()].slice(0, 30);
+      setCustomTips(next);
+      newTipText.value = "";
+      renderReference();
+    });
+
     function buildWorkSheetText() {
       const descVal = document.getElementById("desc").value.trim() || "(Nincs megadott leírás)";
       const triageVal = selectedTriage.size ? [...selectedTriage].join(", ") : "Nincs kiválasztva";
@@ -1750,6 +1981,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
     renderSavedCases();
     renderChecklist();
     renderMeasures();
+    renderReference();
     updatePlanUI();
     if (authState.email || authState.pass) {
       refreshAuthStatus();
