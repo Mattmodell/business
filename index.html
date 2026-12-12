@@ -33,8 +33,8 @@
 
     body {
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      max-width: 1080px;
-      margin: 1.1rem auto;
+      max-width: 1240px;
+      margin: 1rem auto;
       padding: 0 0.95rem 4.5rem;
       background: radial-gradient(circle at top, #172236 0%, var(--bg) 56%);
       color: var(--text);
@@ -48,14 +48,14 @@
       align-items: flex-start;
       gap: 0.85rem;
       flex-wrap: wrap;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.05rem;
       padding-bottom: 0.75rem;
       border-bottom: 1px solid rgba(42, 53, 72, 0.65);
     }
 
     h1 {
-      margin: 0 0 0.22rem;
-      font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+      margin: 0 0 0.2rem;
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
       letter-spacing: -0.02em;
       font-weight: 800;
     }
@@ -90,6 +90,74 @@
       background: rgba(168, 85, 247, 0.2);
       border-color: rgba(192, 132, 252, 0.6);
       color: #f3e8ff;
+    }
+
+    .workspace-shell {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 940px) {
+      .workspace-shell { grid-template-columns: 1fr; }
+    }
+
+    .history-sidebar {
+      position: sticky;
+      top: 0.85rem;
+    }
+
+    @media (max-width: 940px) {
+      .history-sidebar { position: static; }
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.6rem 0.7rem;
+      border-radius: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .history-item.active {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .history-open-btn {
+      all: unset;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-item-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-item-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 0.12rem;
     }
 
     .box {
@@ -135,7 +203,7 @@
 
     .grid-main {
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
+      grid-template-columns: 1.35fr 0.92fr;
       gap: 1rem;
       align-items: stretch;
     }
@@ -366,53 +434,59 @@
       accent-color: var(--accent);
     }
 
-    .triage-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 0.7rem;
-      margin-top: 0.55rem;
-    }
-
-    .triage-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+    .prompt-choices-box {
+      margin-top: 0.9rem;
+      padding: 0.85rem;
       border-radius: 12px;
-      padding: 0.75rem 0.8rem;
+      background: var(--surface-2);
+      border: 1px solid rgba(96, 165, 250, 0.35);
     }
 
-    .triage-title {
-      font-size: 0.82rem;
+    .prompt-choices-title {
+      font-size: 0.84rem;
       font-weight: 700;
-      color: #cbd5e1;
+      color: #bae6fd;
       margin-bottom: 0.55rem;
       display: block;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
     }
 
-    .chip-group {
+    .option-chip-grid {
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
     }
 
-    .choice-chip {
+    .option-chip {
       width: auto;
-      min-height: 40px;
-      padding: 0.45rem 0.75rem;
-      font-size: 0.84rem;
+      min-height: 38px;
+      padding: 0.42rem 0.72rem;
+      font-size: 0.83rem;
       font-weight: 600;
       border-radius: 10px;
       background: #10151e;
-      border: 1px solid #313e54;
-      color: #b6c2d4;
+      border: 1px solid #33425b;
+      color: #e2e8f0;
     }
 
-    .choice-chip.active {
+    .option-chip:hover:not(:disabled) {
       background: var(--accent-soft);
       border-color: #60a5fa;
-      color: #ffffff;
-      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35);
+    }
+
+    .option-chip.other-chip {
+      border-style: dashed;
+      border-color: #94a3b8;
+      color: #fde68a;
+    }
+
+    .other-custom-row {
+      display: none;
+      margin-top: 0.6rem;
+      gap: 0.5rem;
+    }
+
+    .other-custom-row.open {
+      display: flex;
     }
 
     .btn-row {
@@ -679,29 +753,6 @@
       color: #fca5a5;
     }
 
-    .case-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      min-height: 38px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.25rem 0.55rem;
-      font-size: 0.85rem;
-    }
-
-    .case-pill button.load-case-btn {
-      all: unset;
-      cursor: pointer;
-      min-height: 32px;
-      display: inline-flex;
-      align-items: center;
-      padding: 0 0.2rem;
-      color: var(--text);
-      font-weight: 600;
-    }
-
     .sheet-preview {
       margin-top: 0.75rem;
       background: var(--surface-2);
@@ -800,229 +851,219 @@
   <div class="header">
     <div>
       <h1>Workshop Pro — Hibadiagnosztika</h1>
-      <p class="subtitle">Robbantott ábrák, triázs, mérési napló, munkalap, műhely-puska és bevált tippek.</p>
+      <p class="subtitle">Fiókhoz kötött előzmények, menet közbeni választási opciók, robbantott ábrák és műhely-eszközök.</p>
     </div>
     <div class="header-actions">
+      <span id="accountBadge" class="status-pill">Fiók: Vendég</span>
       <span id="planBadge" class="plan-badge">Ingyenes próba (3/3)</span>
-      <button type="button" class="secondary" id="openAccountBtn" style="width:auto; min-height:38px; padding:0.42rem 0.85rem; font-size:0.84rem;">Admin / Előfizetés</button>
+      <button type="button" class="secondary" id="openAccountBtn" style="width:auto; min-height:38px; padding:0.42rem 0.85rem; font-size:0.84rem;">Fiók / Admin / PRO</button>
       <button type="button" class="secondary" id="exportBtn" style="width:auto; min-height:38px; padding:0.42rem 0.85rem; font-size:0.84rem;">Export (.md)</button>
     </div>
   </div>
 
-  <div class="box">
-    <label style="margin-top:0;">Fotók (1. adattábla/típus és 2. hibás/szerelendő rész)</label>
+  <div class="workspace-shell">
+    <aside class="box history-sidebar" style="margin-bottom:0;">
+      <div class="chat-header" style="margin-bottom:0.25rem;">
+        <strong>Fiók előzményei</strong>
+        <button type="button" class="link-btn" id="newCaseSidebarBtn">+ Új keresés</button>
+      </div>
+      <div class="hint" id="historyAccountHint">Vendég fiók előzményei (hitelesített fiókhoz jelszó/kód szükséges):</div>
+      <div id="historyList" class="history-list">
+        <span class="hint">Még nincs mentett keresés ennél a fióknál.</span>
+      </div>
+    </aside>
 
-    <div class="photo-slots">
-      <!-- 1. Fotó: Adattábla / típus -->
-      <div>
-        <input id="tagGalleryInput" class="sr-file-input" type="file" accept="image/*" />
-        <input id="tagCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
-        <div id="tagZone" class="upload-zone">
-          <div class="upload-left">
-            <div class="upload-icon">🏷️</div>
-            <div style="min-width:0;">
-              <div class="upload-title" id="tagTitle">1. Adattábla / Típus</div>
-              <div class="upload-sub" id="tagInfo">Opcionális • Galéria vagy kamera</div>
+    <main style="min-width:0;">
+      <div class="box">
+        <label style="margin-top:0;">Fotók (1. adattábla/típus és 2. hibás/szerelendő rész)</label>
+
+        <div class="photo-slots">
+          <div>
+            <input id="tagGalleryInput" class="sr-file-input" type="file" accept="image/*" />
+            <input id="tagCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
+            <div id="tagZone" class="upload-zone">
+              <div class="upload-left">
+                <div class="upload-icon">🏷️</div>
+                <div style="min-width:0;">
+                  <div class="upload-title" id="tagTitle">1. Adattábla / Típus</div>
+                  <div class="upload-sub" id="tagInfo">Opcionális • Galéria vagy kamera</div>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button type="button" class="pick-btn" id="pickTagGalleryBtn">Galéria</button>
+                <button type="button" class="pick-btn secondary-pick" id="pickTagCameraBtn">Kamera</button>
+                <button type="button" class="clear-photo-btn" id="clearTagBtn">Törlés</button>
+              </div>
+              <div id="tagPreviewWrap" class="preview-wrap">
+                <img id="tagPreview" class="preview" alt="Adattábla előnézet" />
+              </div>
             </div>
           </div>
-          <div class="upload-actions">
-            <button type="button" class="pick-btn" id="pickTagGalleryBtn">Galéria</button>
-            <button type="button" class="pick-btn secondary-pick" id="pickTagCameraBtn">Kamera</button>
-            <button type="button" class="clear-photo-btn" id="clearTagBtn">Törlés</button>
-          </div>
-          <div id="tagPreviewWrap" class="preview-wrap">
-            <img id="tagPreview" class="preview" alt="Adattábla előnézet" />
-          </div>
-        </div>
-      </div>
 
-      <!-- 2. Fotó: Hibás / szerelendő rész -->
-      <div>
-        <input id="faultGalleryInput" class="sr-file-input" type="file" accept="image/*" />
-        <input id="faultCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
-        <div id="faultZone" class="upload-zone">
-          <div class="upload-left">
-            <div class="upload-icon">🔧</div>
-            <div style="min-width:0;">
-              <div class="upload-title" id="faultTitle">2. Hibás / Szerelendő rész</div>
-              <div class="upload-sub" id="faultInfo">Galéria vagy kamera • Automatikus tömörítés</div>
+          <div>
+            <input id="faultGalleryInput" class="sr-file-input" type="file" accept="image/*" />
+            <input id="faultCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
+            <div id="faultZone" class="upload-zone">
+              <div class="upload-left">
+                <div class="upload-icon">🔧</div>
+                <div style="min-width:0;">
+                  <div class="upload-title" id="faultTitle">2. Hibás / Szerelendő rész</div>
+                  <div class="upload-sub" id="faultInfo">Galéria vagy kamera • Automatikus tömörítés</div>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button type="button" class="pick-btn" id="pickFaultGalleryBtn">Galéria</button>
+                <button type="button" class="pick-btn secondary-pick" id="pickFaultCameraBtn">Kamera</button>
+                <button type="button" class="clear-photo-btn" id="clearFaultBtn">Törlés</button>
+              </div>
+              <div id="faultPreviewWrap" class="preview-wrap">
+                <img id="faultPreview" class="preview" alt="Hibás rész előnézet" />
+              </div>
             </div>
           </div>
-          <div class="upload-actions">
-            <button type="button" class="pick-btn" id="pickFaultGalleryBtn">Galéria</button>
-            <button type="button" class="pick-btn secondary-pick" id="pickFaultCameraBtn">Kamera</button>
-            <button type="button" class="clear-photo-btn" id="clearFaultBtn">Törlés</button>
+        </div>
+
+        <label class="checkbox-row" for="useSearch">
+          <input id="useSearch" type="checkbox" />
+          <span>Élő Google keresés bekapcsolása (csak ha extra friss infóra/rajzra van szükség)</span>
+        </label>
+
+        <label for="desc">Mi a gond? (eszköz/bicikli típusa, tünetek — a részletekre menet közben kérdezünk rá)</label>
+        <textarea id="desc" placeholder="Pl.: DT Swiss 240 hátsó agy karbantartása és újrazsírzása, vagy Bosch mosógép E18 hibakód..."></textarea>
+        <div class="inline-actions">
+          <span class="hint">Gyors minta, ha csak tesztelnél:</span>
+          <button type="button" class="link-btn" id="sampleBtn">Mintaeset beillesztése</button>
+        </div>
+
+        <div class="btn-row">
+          <button id="startBtn" class="primary-cta" type="button">Első elemzés indítása</button>
+          <button id="saveCaseBtn" class="secondary" type="button">Mentés a fiókba</button>
+          <button id="resetBtn" class="secondary" type="button">Új eset indítása</button>
+        </div>
+      </div>
+
+      <div class="grid-main">
+        <div class="box chat-box" style="margin-bottom:0;">
+          <div class="chat-header">
+            <strong>Beszélgetés és hibamegoldás</strong>
+            <span id="statusPill" class="status-pill">Készen áll</span>
           </div>
-          <div id="faultPreviewWrap" class="preview-wrap">
-            <img id="faultPreview" class="preview" alt="Hibás rész előnézet" />
+
+          <div id="chat" class="hint">Még nincs elemzés.</div>
+
+          <div id="followUpArea" style="display:none; margin-top:1.1rem; border-top:1px solid var(--border); padding-top:1rem;">
+            <div id="dynamicOptionsBox" class="prompt-choices-box">
+              <span class="prompt-choices-title" id="dynamicOptionsTitle">Válassz a felmerülő lehetőségek közül (vagy írj sajátot az „Egyéb” alatt):</span>
+              <div id="dynamicChips" class="option-chip-grid"></div>
+              <div id="otherCustomRow" class="other-custom-row">
+                <input id="otherCustomInput" type="text" placeholder="Írd be a saját választ / csapágyméretet / állapotot..." style="min-height:40px; font-size:0.88rem;" />
+                <button type="button" class="secondary" id="sendOtherBtn" style="width:auto; min-height:40px; padding:0 0.85rem; font-size:0.86rem;">Küldés</button>
+              </div>
+            </div>
+
+            <label for="followInput">Követő válasz / kérdés</label>
+            <input id="followInput" type="text" placeholder="Pl.: A 6001-es csapágy szorul, vagy más méret van benne..." />
+            <div class="btn-row" style="grid-template-columns: 1fr auto; margin-top:0.7rem;">
+              <button id="sendFollowBtn" class="primary-cta" type="button">Válasz küldése</button>
+              <button id="sendWithMeasuresBtn" class="secondary" type="button" style="width:auto;">Mérésekkel együtt</button>
+            </div>
+
+            <div class="quick-btns">
+              <button type="button" data-quick="Megcsináltam ezt a lépést, mi a következő lépés a javításban?">Következő lépés</button>
+              <button type="button" data-quick="Elakadtam ennél a lépésnél, adj biztonságos alternatívát!">Elakadtam</button>
+              <button type="button" data-quick="Adj még pontosabb robbantott ábra keresési kifejezéseket, gyári cikkszámokat/jelöléseket és közvetlen Google Képek (tbm=isch) kereső linkeket a robbantott ábrához és az alkatrészekhez.">Robbantott ábra képek</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="side-stack">
+          <div class="box" style="margin-bottom:0;">
+            <div class="chat-header">
+              <strong>Műhely-checklist</strong>
+              <span id="progressPill" class="status-pill">0 / 0 kész</span>
+            </div>
+            <div id="checklist"><span class="hint">A válaszokból automatikusan összegyűjti a lépéseket.</span></div>
+            <button type="button" class="link-btn" id="clearChecklistBtn" style="margin-top:0.4rem;">Checklist ürítése</button>
+          </div>
+
+          <div class="box" style="margin-bottom:0;">
+            <strong>Mérés / Nyomaték napló</strong>
+            <div class="grid-3" style="margin-top:0.6rem;">
+              <input id="mLabel" type="text" placeholder="Tétel (pl. Holtjáték)" />
+              <input id="mVal" type="text" placeholder="Érték (pl. 12 Nm)" />
+              <select id="mStatus">
+                <option value="OK">OK</option>
+                <option value="Eltérő">Eltérő</option>
+                <option value="Határérték">Határérték</option>
+              </select>
+              <button type="button" class="secondary" id="addMeasureBtn" style="padding:0.65rem 0.85rem; font-size:0.88rem;">+ Felvisz</button>
+            </div>
+            <div id="measureList" class="measure-list"><span class="hint">Még nincs rögzített mérés.</span></div>
+
+            <div class="conv-row">
+              <input id="convInput" type="number" step="any" placeholder="Szám (pl. 25)" />
+              <select id="convMode">
+                <option value="nm_to_ftlb">Nm → ft·lbs</option>
+                <option value="ftlb_to_nm">ft·lbs → Nm</option>
+                <option value="bar_to_psi">bar → PSI</option>
+                <option value="psi_to_bar">PSI → bar</option>
+                <option value="mm_to_in">mm → inch</option>
+              </select>
+              <button type="button" class="secondary" id="convToMeasureBtn" style="width:auto; min-height:42px; padding:0.45rem 0.75rem; font-size:0.84rem;">Naplóba</button>
+            </div>
+            <div id="convResult" class="hint" style="margin-top:0.4rem;">Átváltás: írj be egy számot.</div>
+          </div>
+
+          <div class="box" style="margin-bottom:0;">
+            <strong>Műhely-puska &amp; Bevált tippek</strong>
+            <div class="ref-tabs">
+              <button type="button" class="ref-tab active" data-ref="bearings">Csapágyak</button>
+              <button type="button" class="ref-tab" data-ref="torque">Menet / Nyomaték</button>
+              <button type="button" class="ref-tab" data-ref="tips">Saját tippek</button>
+            </div>
+
+            <select id="refSelect" style="margin-top:0.55rem; min-height:44px; font-size:0.9rem;"></select>
+
+            <div id="tipAddRow" style="display:none; margin-top:0.55rem;">
+              <input id="newTipText" type="text" placeholder="Új bevált műhely-trükk mentése..." style="min-height:42px; font-size:0.88rem;" />
+              <button type="button" class="secondary" id="saveTipBtn" style="margin-top:0.45rem; min-height:40px; font-size:0.86rem;">+ Tipp mentése</button>
+            </div>
+
+            <div id="refDetailBox" class="ref-selected-card"></div>
+          </div>
+
+          <div class="box" style="margin-bottom:0;">
+            <div class="chat-header">
+              <strong>Munkalap / Alkatrész-összefoglaló</strong>
+              <button type="button" class="link-btn" id="copySheetBtn">Másolás</button>
+            </div>
+            <button type="button" class="secondary" id="buildSheetBtn" style="font-size:0.88rem;">Munkalap összeállítása</button>
+            <div id="sheetPreview" class="sheet-preview"></div>
+          </div>
+
+          <div class="box" style="margin-bottom:0;">
+            <strong>Kiemelt kódok / alkatrészek</strong>
+            <div class="hint">Kattintásra Google Képek keresést nyit:</div>
+            <div id="partChips" class="chips-wrap"><span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span></div>
           </div>
         </div>
       </div>
-    </div>
-
-    <label class="checkbox-row" for="useSearch">
-      <input id="useSearch" type="checkbox" />
-      <span>Élő Google keresés bekapcsolása (csak ha extra friss infóra/rajzra van szükség)</span>
-    </label>
-
-    <label for="desc">Mi a gond? (eszköz/bicikli típusa, tünetek, mit próbáltál)</label>
-    <textarea id="desc" placeholder="Pl.: DT Swiss 240 hátsó agy szétszedése és újrazsírzása, vagy Bosch mosógép E18 hibakód..."></textarea>
-    <div class="inline-actions">
-      <span class="hint">Gyors minta, ha csak tesztelnél:</span>
-      <button type="button" class="link-btn" id="sampleBtn">Mintaeset beillesztése</button>
-    </div>
-
-    <label>Gyors műhely-triázs (beépül az elemzésbe)</label>
-    <div class="triage-grid">
-      <div class="triage-card">
-        <span class="triage-title">Áram / nyomás / folyadék</span>
-        <div class="chip-group">
-          <button type="button" class="choice-chip" data-val="Áramtalanítva / nyomásmentesítve">Áram/nyomás oké</button>
-          <button type="button" class="choice-chip" data-val="Maradék víz/folyadék lehet a rendszerben">Folyadék/víz lehet</button>
-          <button type="button" class="choice-chip" data-val="Biztonságkritikus alkatrész (fék/futómű/230V)">Kritikus egység</button>
-        </div>
-      </div>
-      <div class="triage-card">
-        <span class="triage-title">Jelenlegi állapot</span>
-        <div class="chip-group">
-          <button type="button" class="choice-chip" data-val="Szorul / nem mozdul">Szorul / akad</button>
-          <button type="button" class="choice-chip" data-val="Kotyog / lóg / hézagos">Kotyog / lóg</button>
-          <button type="button" class="choice-chip" data-val="Szivárog / ereszt">Szivárog</button>
-          <button type="button" class="choice-chip" data-val="Nem indul / nincs hang">Nem indul</button>
-        </div>
-      </div>
-      <div class="triage-card">
-        <span class="triage-title">Szerszám-hozzáférés</span>
-        <div class="chip-group">
-          <button type="button" class="choice-chip" data-val="Alap kéziszerszámok vannak">Alap szerszámok</button>
-          <button type="button" class="choice-chip" data-val="Célszerszám nincs kéznél">Célszerszám hiányzik</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="btn-row">
-      <button id="startBtn" class="primary-cta" type="button">Első elemzés indítása</button>
-      <button id="saveCaseBtn" class="secondary" type="button">Eset mentése</button>
-      <button id="resetBtn" class="secondary" type="button">Új eset indítása</button>
-    </div>
-
-    <div style="margin-top:1rem; border-top:1px solid var(--border); padding-top:0.85rem;">
-      <span class="hint">Mentett műhely-esetek:</span>
-      <div id="savedCases" class="chips-wrap"><span class="hint">Még nincs mentett eset.</span></div>
-    </div>
+    </main>
   </div>
 
-  <div class="grid-main">
-    <div class="box chat-box" style="margin-bottom:0;">
-      <div class="chat-header">
-        <strong>Beszélgetés és hibamegoldás</strong>
-        <span id="statusPill" class="status-pill">Készen áll</span>
-      </div>
-
-      <div id="chat" class="hint">Még nincs elemzés.</div>
-
-      <div id="followUpArea" style="display:none; margin-top:1.15rem; border-top:1px solid var(--border); padding-top:1rem;">
-        <label for="followInput">Követő válasz / kérdés</label>
-        <input id="followInput" type="text" placeholder="Pl.: Szorul a lapátkerék, nem merem erőltetni..." />
-        <div class="btn-row" style="grid-template-columns: 1fr auto; margin-top:0.7rem;">
-          <button id="sendFollowBtn" class="primary-cta" type="button">Válasz küldése</button>
-          <button id="sendWithMeasuresBtn" class="secondary" type="button" style="width:auto;">Mérésekkel együtt</button>
-        </div>
-
-        <div class="quick-btns">
-          <button type="button" data-quick="Megcsináltam ezt a lépést, mi a következő lépés a javításban?">Következő lépés</button>
-          <button type="button" data-quick="Elakadtam ennél a lépésnél (szorul / nem fér hozzá / nincs ilyen szerszámom), adj biztonságos alternatívát!">Elakadtam</button>
-          <button type="button" data-quick="Adj még pontosabb robbantott ábra keresési kifejezéseket, gyári cikkszámokat/jelöléseket és közvetlen Google Képek (tbm=isch) kereső linkeket a robbantott ábrához és az alkatrészekhez.">Robbantott ábra képek</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="side-stack">
-      <div class="box" style="margin-bottom:0;">
-        <div class="chat-header">
-          <strong>Műhely-checklist</strong>
-          <span id="progressPill" class="status-pill">0 / 0 kész</span>
-        </div>
-        <div id="checklist"><span class="hint">A válaszokból automatikusan összegyűjti a lépéseket.</span></div>
-        <button type="button" class="link-btn" id="clearChecklistBtn" style="margin-top:0.4rem;">Checklist ürítése</button>
-      </div>
-
-      <div class="box" style="margin-bottom:0;">
-        <strong>Mérés / Nyomaték napló</strong>
-        <div class="grid-3" style="margin-top:0.6rem;">
-          <input id="mLabel" type="text" placeholder="Tétel (pl. Holtjáték)" />
-          <input id="mVal" type="text" placeholder="Érték (pl. 12 Nm)" />
-          <select id="mStatus">
-            <option value="OK">OK</option>
-            <option value="Eltérő">Eltérő</option>
-            <option value="Határérték">Határérték</option>
-          </select>
-          <button type="button" class="secondary" id="addMeasureBtn" style="padding:0.65rem 0.85rem; font-size:0.88rem;">+ Felvisz</button>
-        </div>
-        <div id="measureList" class="measure-list"><span class="hint">Még nincs rögzített mérés.</span></div>
-
-        <div class="conv-row">
-          <input id="convInput" type="number" step="any" placeholder="Szám (pl. 25)" />
-          <select id="convMode">
-            <option value="nm_to_ftlb">Nm → ft·lbs</option>
-            <option value="ftlb_to_nm">ft·lbs → Nm</option>
-            <option value="bar_to_psi">bar → PSI</option>
-            <option value="psi_to_bar">PSI → bar</option>
-            <option value="mm_to_in">mm → inch</option>
-          </select>
-          <button type="button" class="secondary" id="convToMeasureBtn" style="width:auto; min-height:42px; padding:0.45rem 0.75rem; font-size:0.84rem;">Naplóba</button>
-        </div>
-        <div id="convResult" class="hint" style="margin-top:0.4rem;">Átváltás: írj be egy számot.</div>
-      </div>
-
-      <div class="box" style="margin-bottom:0;">
-        <strong>Műhely-puska &amp; Bevált tippek</strong>
-        <div class="ref-tabs">
-          <button type="button" class="ref-tab active" data-ref="bearings">Csapágyak</button>
-          <button type="button" class="ref-tab" data-ref="torque">Menet / Nyomaték</button>
-          <button type="button" class="ref-tab" data-ref="tips">Saját tippek</button>
-        </div>
-
-        <select id="refSelect" style="margin-top:0.55rem; min-height:44px; font-size:0.9rem;"></select>
-
-        <div id="tipAddRow" style="display:none; margin-top:0.55rem;">
-          <input id="newTipText" type="text" placeholder="Új bevált műhely-trükk mentése..." style="min-height:42px; font-size:0.88rem;" />
-          <button type="button" class="secondary" id="saveTipBtn" style="margin-top:0.45rem; min-height:40px; font-size:0.86rem;">+ Tipp mentése</button>
-        </div>
-
-        <div id="refDetailBox" class="ref-selected-card"></div>
-      </div>
-
-      <div class="box" style="margin-bottom:0;">
-        <div class="chat-header">
-          <strong>Munkalap / Alkatrész-összefoglaló</strong>
-          <button type="button" class="link-btn" id="copySheetBtn">Másolás</button>
-        </div>
-        <button type="button" class="secondary" id="buildSheetBtn" style="font-size:0.88rem;">Munkalap összeállítása</button>
-        <div id="sheetPreview" class="sheet-preview"></div>
-      </div>
-
-      <div class="box" style="margin-bottom:0;">
-        <strong>Kiemelt kódok / alkatrészek</strong>
-        <div class="hint">Kattintásra Google Képek keresést nyit:</div>
-        <div id="partChips" class="chips-wrap"><span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin / PRO előfizetési ablak -->
+  <!-- Fiók / Admin / PRO ablak -->
   <div id="accountModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="chat-header" style="margin-bottom:0.4rem;">
         <strong>Fiók, Admin &amp; PRO Előfizetés</strong>
         <button type="button" class="link-btn" id="closeAccountBtn">Bezárás</button>
       </div>
-      <p class="hint" id="accountStatusText">Jelenleg ingyenes próbaverzióban vagy (3 elemzés ingyenes).</p>
+      <p class="hint" id="accountStatusText">Jelenleg vendég módban vagy (3 elemzés ingyenes). E-mailes fiókhoz jelszó/kód kötelező.</p>
 
-      <label for="loginEmail">Admin e-mail (ha adminként lépsz be)</label>
-      <input id="loginEmail" type="email" placeholder="admin@sajatdomain.hu" />
+      <label for="loginEmail">Fiók / Admin e-mail cím</label>
+      <input id="loginEmail" type="email" placeholder="szerelo@sajatdomain.hu" />
 
-      <label for="loginPass">Admin jelszó vagy PRO előfizetői kód</label>
+      <label for="loginPass">Jelszó vagy PRO előfizetői kód (e-mailhez kötelező)</label>
       <input id="loginPass" type="password" placeholder="Jelszó vagy PRO kód..." />
 
       <div class="btn-row" style="grid-template-columns: 1fr 1fr; margin-top:0.95rem;">
@@ -1045,7 +1086,7 @@
     }
 
     const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-    const STORAGE_CASES = "diag_tool_saved_cases_v2";
+    const STORAGE_ACCOUNT_CASES_PREFIX = "workshop_pro_account_cases_v1::";
     const STORAGE_AUTH = "workshop_pro_auth_v1";
     const STORAGE_TRIAL = "workshop_pro_trial_used_v1";
     const STORAGE_TIPS = "workshop_pro_custom_tips_v1";
@@ -1072,6 +1113,11 @@
       { title: "M12 (8.8 acél)", info: "Irányérték: ~75–85 Nm (mindig gyári adat szerint)" }
     ];
 
+    const accountBadge = document.getElementById("accountBadge");
+    const historyAccountHint = document.getElementById("historyAccountHint");
+    const historyListEl = document.getElementById("historyList");
+    const newCaseSidebarBtn = document.getElementById("newCaseSidebarBtn");
+
     const planBadge = document.getElementById("planBadge");
     const openAccountBtn = document.getElementById("openAccountBtn");
     const closeAccountBtn = document.getElementById("closeAccountBtn");
@@ -1087,7 +1133,6 @@
     const checklistEl = document.getElementById("checklist");
     const progressPill = document.getElementById("progressPill");
     const partChipsEl = document.getElementById("partChips");
-    const savedCasesEl = document.getElementById("savedCases");
     const measureListEl = document.getElementById("measureList");
     const mLabelInput = document.getElementById("mLabel");
     const mValInput = document.getElementById("mVal");
@@ -1105,6 +1150,13 @@
     const newTipText = document.getElementById("newTipText");
     const saveTipBtn = document.getElementById("saveTipBtn");
     const refDetailBox = document.getElementById("refDetailBox");
+
+    const dynamicOptionsTitle = document.getElementById("dynamicOptionsTitle");
+    const dynamicChipsEl = document.getElementById("dynamicChips");
+    const otherCustomRow = document.getElementById("otherCustomRow");
+    const otherCustomInput = document.getElementById("otherCustomInput");
+    const sendOtherBtn = document.getElementById("sendOtherBtn");
+
     const sendWithMeasuresBtn = document.getElementById("sendWithMeasuresBtn");
     const statusPill = document.getElementById("statusPill");
     const startBtn = document.getElementById("startBtn");
@@ -1123,7 +1175,6 @@
         mimeType: null,
         defaultTitle: "1. Adattábla / Típus",
         defaultInfo: "Opcionális • Galéria vagy kamera",
-        prefixLabel: "Adattábla/típus",
         galleryInput: document.getElementById("tagGalleryInput"),
         cameraInput: document.getElementById("tagCameraInput"),
         zone: document.getElementById("tagZone"),
@@ -1140,7 +1191,6 @@
         mimeType: null,
         defaultTitle: "2. Hibás / Szerelendő rész",
         defaultInfo: "Galéria vagy kamera • Automatikus tömörítés",
-        prefixLabel: "Hibás/szerelendő rész",
         galleryInput: document.getElementById("faultGalleryInput"),
         cameraInput: document.getElementById("faultCameraInput"),
         zone: document.getElementById("faultZone"),
@@ -1160,13 +1210,35 @@
     let detectedCodes = [];
     let activeRefTab = "bearings";
     let currentRefItems = [];
-    const selectedTriage = new Set();
+    let activeCaseId = null;
 
-    let authState = { email: "", pass: "", role: "trial", plan: "Ingyenes próba" };
+    let authState = {
+      email: "",
+      pass: "",
+      verifiedEmail: "",
+      role: "trial",
+      plan: "Ingyenes próba"
+    };
     try {
       const savedAuth = JSON.parse(localStorage.getItem(STORAGE_AUTH) || "null");
-      if (savedAuth) authState = savedAuth;
+      if (savedAuth) authState = { ...authState, ...savedAuth };
     } catch {}
+
+    function getAccountKey() {
+      const clean = (authState.verifiedEmail || "").trim().toLowerCase();
+      return clean || "guest";
+    }
+
+    function updateAccountHeaderUI() {
+      const key = getAccountKey();
+      if (key === "guest") {
+        accountBadge.textContent = "Fiók: Vendég";
+        historyAccountHint.textContent = "Vendég fiók előzményei (e-mailes belépéshez jelszó/kód kell):";
+      } else {
+        accountBadge.textContent = `Fiók: ${authState.verifiedEmail}`;
+        historyAccountHint.textContent = `Hitelesített fiók előzményei (${authState.verifiedEmail}):`;
+      }
+    }
 
     function getTrialUsed() {
       return Number(localStorage.getItem(STORAGE_TRIAL) || 0);
@@ -1177,52 +1249,77 @@
     }
 
     function updatePlanUI() {
+      updateAccountHeaderUI();
       if (authState.role === "admin" || authState.role === "pro") {
         planBadge.textContent = authState.role === "admin" ? "PRO • Admin (Korlátlan)" : "PRO Előfizető";
         planBadge.classList.add("pro");
-        accountStatusText.textContent = `Aktív jogosultság: ${planBadge.textContent}`;
+        accountStatusText.textContent = `Hitelesített fiók (${getAccountKey()}): ${planBadge.textContent}`;
       } else {
         const left = Math.max(0, 3 - getTrialUsed());
         planBadge.textContent = `Ingyenes próba (${left}/3)`;
         planBadge.classList.remove("pro");
         accountStatusText.textContent = left > 0
-          ? `Ingyenes próba mód: még ${left} teljes elemzés érhető el.`
-          : "Elfogytak az ingyenes próbaelemzések. Lépj be PRO kóddal vagy indíts előfizetést!";
+          ? `Vendég / Próba (${left}/3) — e-mailes fiók belépéséhez jelszó vagy PRO kód szükséges.`
+          : "Elfogytak az ingyenes próbaelemzések. Adj meg érvényes jelszót vagy PRO kódot!";
       }
     }
 
-    async function refreshAuthStatus() {
+    async function refreshAuthStatus(enteredEmail = authState.email, enteredPass = authState.pass) {
+      const cleanEmail = String(enteredEmail || "").trim();
+      const cleanPass = String(enteredPass || "").trim();
+
+      if (cleanEmail && !cleanPass) {
+        alert("E-maillel történő belépéshez jelszó vagy PRO kód szükséges!");
+        return false;
+      }
+
+      if (!cleanEmail && !cleanPass) {
+        authState.email = "";
+        authState.pass = "";
+        authState.verifiedEmail = "";
+        authState.role = "trial";
+        authState.plan = "Ingyenes próba";
+        localStorage.setItem(STORAGE_AUTH, JSON.stringify(authState));
+        updatePlanUI();
+        renderAccountHistory();
+        return true;
+      }
+
       try {
         const res = await fetch("/api/diagnose", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "x-user-email": authState.email || "",
-            "x-user-pass": authState.pass || "",
+            "x-user-email": cleanEmail,
+            "x-user-pass": cleanPass,
             "x-trial-used": String(getTrialUsed())
           },
           body: JSON.stringify({ checkAuthOnly: true })
         });
         const data = await res.json();
-        if (res.ok) {
+        if (res.ok && (data.role === "admin" || data.role === "pro")) {
+          authState.email = cleanEmail;
+          authState.pass = cleanPass;
+          authState.verifiedEmail = cleanEmail || `pro:${cleanPass.slice(0, 4)}`;
           authState.role = data.role;
           authState.plan = data.plan;
           localStorage.setItem(STORAGE_AUTH, JSON.stringify(authState));
           updatePlanUI();
+          renderAccountHistory();
           return true;
         } else {
-          alert(data.error?.message || "Sikertelen belépés.");
+          alert(data.error?.message || "Sikertelen belépés: ellenőrizd az e-mailt, jelszót vagy PRO kódot.");
           return false;
         }
       } catch {
-        updatePlanUI();
+        alert("Nem sikerült ellenőrizni a hitelesítést a szerveren.");
         return false;
       }
     }
 
     openAccountBtn.addEventListener("click", () => {
       loginEmailInput.value = authState.email || "";
-      loginPassInput.value = authState.pass || "";
+      loginPassInput.value = "";
       updatePlanUI();
       accountModal.style.display = "grid";
     });
@@ -1232,31 +1329,29 @@
     });
 
     verifyAccountBtn.addEventListener("click", async () => {
-      authState.email = loginEmailInput.value.trim();
-      authState.pass = loginPassInput.value.trim();
-      const ok = await refreshAuthStatus();
-      if (ok) accountModal.style.display = "none";
+      const ok = await refreshAuthStatus(loginEmailInput.value, loginPassInput.value);
+      if (ok) {
+        activeCaseId = null;
+        loginPassInput.value = "";
+        renderAccountHistory();
+        accountModal.style.display = "none";
+      }
     });
 
     logoutAccountBtn.addEventListener("click", () => {
-      authState = { email: "", pass: "", role: "trial", plan: "Ingyenes próba" };
+      authState = {
+        email: "",
+        pass: "",
+        verifiedEmail: "",
+        role: "trial",
+        plan: "Ingyenes próba"
+      };
       localStorage.removeItem(STORAGE_AUTH);
       loginEmailInput.value = "";
       loginPassInput.value = "";
+      activeCaseId = null;
       updatePlanUI();
-    });
-
-    document.querySelectorAll(".choice-chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        const val = chip.dataset.val;
-        if (selectedTriage.has(val)) {
-          selectedTriage.delete(val);
-          chip.classList.remove("active");
-        } else {
-          selectedTriage.add(val);
-          chip.classList.add("active");
-        }
-      });
+      renderAccountHistory();
     });
 
     sampleBtn.addEventListener("click", () => {
@@ -1266,14 +1361,18 @@
 
     const systemPrompt = `
 Te egy gyakorlatias műszaki diagnosztikai, robbantott-ábra kereső és hibamegoldó asszisztens vagy.
+Fontos munkamenet:
+- Ne kérj előre hosszú űrlapot az elején. A részletekre (például pontos csapágyméret/szám, szorulás/kottyanás/szivárgás állapota, elérhető szerszámok, mérés) mindig menet közben, célzottan kérdezz rá, amikor az adott lépésnél számít.
+- A válasz végén tegyél fel 1–2 rövid, gyakorlatias kérdést, és sorolj fel 3–5 rövid, kattintható választható opciót egy külön "[OPCIÓK]: opció1 | opció2 | opció3" sorban (ne felejtsd el, hogy a felhasználói felületen mindig lesz egy "Egyéb" lehetőség is, ezért ne tegyél "Egyéb"-et az opciók közé).
+
 Bármilyen tárgyról, gépről, szerszámról, járműről vagy kerékpár-alkatrészről legyen szó:
 1. Azonosítsd a képről (ha több kép jött, külön figyelve az adattábla/típus fotót és a hibás/szerelendő rész fotóját) és/vagy leírásból a pontos eszközt, márkát, típust/kódot vagy hibakódot. Ha a kép homályos, kicsi vagy nem egyértelmű, jelezd, mit érdemes közelebbről lefotózni vagy pontosítani, és sorold fel a legesélyesebb típusokat.
 2. Magyarázd el a hiba vagy karbantartás lényegét, a várható okokat és a biztonsági tudnivalókat (nyomás, áram, rugó/feszültség, fék/futómű, speciális kenőanyagok, kifolyó folyadék). Ha a gép lefektetése vagy megdöntése szóba kerül, mindig emlékeztess a folyadék/víz előzetes leengedésére és arra, hogy a típus/elektronika elhelyezkedése miatt melyik oldalra biztonságos fektetni. Kritikus alkatrészeknél mindig jelezd, hogy a hivatalos kézikönyv / szakember az irányadó.
 3. Ha kerékpárról vagy alkatrészről van szó, külön emeld ki a részegység pontos azonosítóját (fék, váltó, teleszkóp, agy, csapágy, rugóstag, szabadonfutó/ratchet), mert a robbantott ábra ehhez tartozik.
-4. Sorold fel a szükséges szerszámokat és anyagokat, majd adj logikus, sorrendi, lépésről lépésre haladó útmutatót (hibakeresés/szétszedés, ellenőrzés, összeszerelés/beállítás). Ne vágd le mesterségesen, ha több lépés kell a biztonságos végigvitelhez, de maradj tömör és gyakorlatias.
-5. Emeld ki a főbb alkatrészeket / csapágyakat / tömítéseket és a lehetséges gyári cikkszámokat vagy szabványméreteket (csak amit biztosan ismersz; ha bizonytalan, írd oda).
-6. Adj 3–4 konkrét keresési kifejezést a robbantott ábrához és szervizrajzhoz (exploded view / spare parts diagram / service manual / robbantott ábra), és formázd őket KÖZVETLENÜL Google Képek linkként a tbm=isch paraméterrel, hogy kattintás után rögtön a képtalálatok nyíljanak meg: [Keresés szövege](https://www.google.com/search?tbm=isch&q=...).
-7. A végén tegyél fel 1–2 rövid, célzott kérdést a következő lépéshez.
+4. Sorold fel a szükséges szerszámokat és anyagokat, majd adj logikus, sorrendi, lépésről lépésre haladó útmutatót.
+5. Emeld ki a főbb alkatrészeket / csapágyakat / tömítéseket és a lehetséges gyári cikkszámokat vagy szabványméreteket.
+6. Adj 3–4 konkrét keresési kifejezést a robbantott ábrához és szervizrajzhoz, és formázd őket KÖZVETLENÜL Google Képek linkként a tbm=isch paraméterrel: [Keresés szövege](https://www.google.com/search?tbm=isch&q=...).
+7. A végén tedd fel a rövid kérdés(eke)t és az [OPCIÓK]: sort.
 Válaszolj magyarul, átláthatóan, lényegre törően.
     `.trim();
 
@@ -1286,7 +1385,8 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
     }
 
     function formatMarkdown(text) {
-      let html = escapeHtml(text);
+      const cleaned = String(text).replace(/^\[OPCIÓK\]:.*$/gim, "").trim();
+      let html = escapeHtml(cleaned);
       html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
         const cleanUrl = url.replace(/&amp;/g, "&");
         return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -1297,6 +1397,64 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       html = html.replace(/^---$/gm, "<hr>");
       return html;
     }
+
+    function renderDynamicOptions(aiText) {
+      otherCustomRow.classList.remove("open");
+      otherCustomInput.value = "";
+      dynamicChipsEl.innerHTML = "";
+
+      let choices = [];
+      const optMatch = String(aiText).match(/^\[OPCIÓK\]:\s*(.+)$/im);
+      if (optMatch) {
+        choices = optMatch[1]
+          .split("|")
+          .map(s => s.trim())
+          .filter(Boolean)
+          .slice(0, 6);
+        dynamicOptionsTitle.textContent = "Válassz a felmerülő opciók közül (vagy kattints az Egyéb-re):";
+      } else {
+        choices = [
+          "Csapágy 6001 / 6002 / 6902",
+          "Szorul / nehezen mozdul",
+          "Kotyog / lóg",
+          "Szivárog / kenés kell"
+        ];
+        dynamicOptionsTitle.textContent = "Gyors válaszkínálat a következő lépéshez (vagy Egyéb):";
+      }
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-chip";
+        btn.textContent = choice;
+        btn.addEventListener("click", () => {
+          sendFollowUp(`Választott opció: ${choice}`);
+        });
+        dynamicChipsEl.appendChild(btn);
+      });
+
+      const otherBtn = document.createElement("button");
+      otherBtn.type = "button";
+      otherBtn.className = "option-chip other-chip";
+      otherBtn.textContent = "Egyéb (saját megadás)…";
+      otherBtn.addEventListener("click", () => {
+        otherCustomRow.classList.toggle("open");
+        if (otherCustomRow.classList.contains("open")) {
+          otherCustomInput.focus();
+        }
+      });
+      dynamicChipsEl.appendChild(otherBtn);
+    }
+
+    sendOtherBtn.addEventListener("click", () => {
+      const val = otherCustomInput.value.trim();
+      if (!val) return otherCustomInput.focus();
+      sendFollowUp(`Egyéb: ${val}`);
+    });
+
+    otherCustomInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendOtherBtn.click();
+    });
 
     async function compressImage(file) {
       const dataUrl = await new Promise((resolve, reject) => {
@@ -1437,6 +1595,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         cb.addEventListener("change", () => {
           stepsState[idx].done = cb.checked;
           renderChecklist();
+          persistCurrentCaseToAccount(false);
         });
         const span = document.createElement("span");
         span.textContent = step.text;
@@ -1505,6 +1664,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         del.addEventListener("click", () => {
           measuresState.splice(i, 1);
           renderMeasures();
+          persistCurrentCaseToAccount(false);
         });
         row.appendChild(del);
         measureListEl.appendChild(row);
@@ -1520,6 +1680,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       mLabelInput.value = "";
       mValInput.value = "";
       renderMeasures();
+      persistCurrentCaseToAccount(false);
     });
 
     function computeConversion() {
@@ -1563,6 +1724,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       const label = mLabelInput.value.trim() || "Átváltott érték";
       measuresState.push({ label, val: res.formatted, status: mStatusSelect.value });
       renderMeasures();
+      persistCurrentCaseToAccount(false);
     });
 
     function getCustomTips() {
@@ -1612,6 +1774,15 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       addDescBtn.textContent = "+ Leírásba";
       addDescBtn.addEventListener("click", () => appendToDesc(`${item.title} — ${item.info}`));
       actions.appendChild(addDescBtn);
+
+      if (followUpArea.style.display !== "none") {
+        const askBtn = document.createElement("button");
+        askBtn.type = "button";
+        askBtn.className = "mini-btn";
+        askBtn.textContent = "Válaszként küld";
+        askBtn.addEventListener("click", () => sendFollowUp(`${item.title} (${item.info})`));
+        actions.appendChild(askBtn);
+      }
 
       if (activeRefTab !== "tips") {
         const imgBtn = document.createElement("a");
@@ -1672,7 +1843,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         const opt = document.createElement("option");
         opt.value = String(idx);
         opt.textContent = activeRefTab === "tips"
-          ? `${item.title}: ${item.info.slice(0, 46)}${item.info.length > 46 ? "…" : ""}`
+          ? `${item.title}: ${item.info.slice(0, 44)}${item.info.length > 44 ? "…" : ""}`
           : item.title;
         refSelect.appendChild(opt);
       });
@@ -1703,7 +1874,6 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
 
     function buildWorkSheetText() {
       const descVal = document.getElementById("desc").value.trim() || "(Nincs megadott leírás)";
-      const triageVal = selectedTriage.size ? [...selectedTriage].join(", ") : "Nincs kiválasztva";
       const doneSteps = stepsState.filter(s => s.done).map(s => `✓ ${s.text}`);
       const openSteps = stepsState.filter(s => !s.done).map(s => `• ${s.text}`);
       const measLines = measuresState.length
@@ -1715,8 +1885,8 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
 
       return [
         "MŰHELY MUNKALAP / ÖSSZEFOGLALÓ",
+        `Fiók: ${getAccountKey()}`,
         `Eset: ${descVal}`,
-        `Triázs: ${triageVal}`,
         "",
         "Mérések / beállítások:",
         measLines,
@@ -1804,83 +1974,140 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       div.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    function getSavedCases() {
+    function getAccountCases(accountKey = getAccountKey()) {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_CASES) || "[]");
+        return JSON.parse(localStorage.getItem(STORAGE_ACCOUNT_CASES_PREFIX + accountKey) || "[]");
       } catch {
         return [];
       }
     }
 
-    function renderSavedCases() {
-      const cases = getSavedCases();
-      savedCasesEl.innerHTML = "";
+    function setAccountCases(cases, accountKey = getAccountKey()) {
+      localStorage.setItem(STORAGE_ACCOUNT_CASES_PREFIX + accountKey, JSON.stringify(cases.slice(0, 20)));
+    }
+
+    function persistCurrentCaseToAccount(requireContent = true) {
+      const descVal = document.getElementById("desc").value.trim();
+      if (requireContent && !descVal && !history.length) return false;
+      if (!requireContent && !descVal && !history.length && !activeCaseId) return false;
+
+      const firstAiText = (history.find(h => h.role === "model")?.parts || []).find(p => p.text)?.text || "";
+      const titleSource = descVal || "Műhely-keresés";
+      const title = titleSource.slice(0, 32) + (titleSource.length > 32 ? "…" : "");
+      const id = activeCaseId || ("case_" + Date.now());
+      activeCaseId = id;
+
+      const cases = getAccountCases();
+      const existingIdx = cases.findIndex(c => c.id === id);
+      const record = {
+        id,
+        title,
+        desc: descVal,
+        history,
+        stepsState,
+        measuresState,
+        detectedCodes,
+        lastAiText: firstAiText,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingIdx >= 0) {
+        cases.splice(existingIdx, 1);
+      }
+      cases.unshift(record);
+      setAccountCases(cases);
+      renderAccountHistory();
+      return true;
+    }
+
+    function renderAccountHistory() {
+      const cases = getAccountCases();
+      historyListEl.innerHTML = "";
       if (!cases.length) {
-        savedCasesEl.innerHTML = '<span class="hint">Még nincs mentett eset.</span>';
+        historyListEl.innerHTML = '<span class="hint">Még nincs mentett keresés ennél a fióknál.</span>';
         return;
       }
-      cases.forEach((c, idx) => {
-        const pill = document.createElement("div");
-        pill.className = "case-pill";
-        const loadBtn = document.createElement("button");
-        loadBtn.type = "button";
-        loadBtn.className = "load-case-btn";
-        loadBtn.textContent = c.title || `Eset #${idx + 1}`;
-        loadBtn.addEventListener("click", () => {
+
+      cases.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "history-item" + (c.id === activeCaseId ? " active" : "");
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "history-open-btn";
+
+        const timeLabel = c.updatedAt
+          ? new Date(c.updatedAt).toLocaleTimeString("hu-HU", { hour: "2-digit", minute: "2-digit" })
+          : "";
+
+        openBtn.innerHTML = `
+          <div class="history-item-title">${escapeHtml(c.title || "Mentett eset")}</div>
+          <div class="history-item-meta">${escapeHtml(timeLabel)} • ${(c.history || []).length} üzenet</div>
+        `;
+
+        openBtn.addEventListener("click", () => {
+          activeCaseId = c.id;
           document.getElementById("desc").value = c.desc || "";
           history = Array.isArray(c.history) ? c.history : [];
           stepsState = Array.isArray(c.stepsState) ? c.stepsState : [];
           measuresState = Array.isArray(c.measuresState) ? c.measuresState : [];
+          detectedCodes = Array.isArray(c.detectedCodes) ? c.detectedCodes : [];
+
           chatEl.innerHTML = "";
           chatEl.classList.remove("hint");
+          let lastAi = c.lastAiText || "";
+
           history.forEach(turn => {
             const textPart = (turn.parts || []).find(p => p.text)?.text || "";
-            if (textPart) appendMessage(turn.role === "user" ? "user" : "ai", textPart);
+            if (textPart) {
+              appendMessage(turn.role === "user" ? "user" : "ai", textPart);
+              if (turn.role === "model") lastAi = textPart;
+            }
           });
-          if (history.length) followUpArea.style.display = "block";
+
+          if (history.length) {
+            followUpArea.style.display = "block";
+            renderDynamicOptions(lastAi);
+          } else {
+            followUpArea.style.display = "none";
+          }
+
           renderChecklist();
           renderMeasures();
-          statusPill.textContent = "Mentett eset betöltve";
+          extractPartChips((detectedCodes || []).join(" "));
+          renderAccountHistory();
+          statusPill.textContent = "Fiók-előzmény betöltve";
         });
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "mini-del";
         delBtn.textContent = "✕";
-        delBtn.addEventListener("click", () => {
-          const next = getSavedCases().filter((_, i) => i !== idx);
-          localStorage.setItem(STORAGE_CASES, JSON.stringify(next));
-          renderSavedCases();
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const next = getAccountCases().filter(x => x.id !== c.id);
+          setAccountCases(next);
+          if (activeCaseId === c.id) activeCaseId = null;
+          renderAccountHistory();
         });
 
-        pill.appendChild(loadBtn);
-        pill.appendChild(delBtn);
-        savedCasesEl.appendChild(pill);
+        item.appendChild(openBtn);
+        item.appendChild(delBtn);
+        historyListEl.appendChild(item);
       });
     }
 
     saveCaseBtn.addEventListener("click", () => {
-      const descVal = document.getElementById("desc").value.trim();
-      if (!descVal && !history.length) return alert("Nincs mit menteni.");
-      const title = (descVal || "Műhely-eset").slice(0, 34) + (descVal.length > 34 ? "…" : "");
-      const cases = getSavedCases();
-      cases.unshift({
-        title,
-        desc: descVal,
-        history,
-        stepsState,
-        measuresState,
-        savedAt: new Date().toISOString()
-      });
-      localStorage.setItem(STORAGE_CASES, JSON.stringify(cases.slice(0, 12)));
-      renderSavedCases();
-      statusPill.textContent = "Eset elmentve";
+      const ok = persistCurrentCaseToAccount(true);
+      if (!ok) return alert("Nincs mit menteni.");
+      statusPill.textContent = `Mentve a fiókba (${getAccountKey()})`;
     });
 
     exportBtn.addEventListener("click", () => {
       if (!history.length) return alert("Még nincs exportálható beszélgetés.");
       const descVal = document.getElementById("desc").value.trim();
       let md = `# Workshop Pro — Hibadiagnosztika jegyzet\n\n`;
+      md += `**Fiók:** ${getAccountKey()}\n\n`;
       if (descVal) md += `**Kiinduló eset:** ${descVal}\n\n`;
       if (measuresState.length) {
         md += `## Mérések\n` + measuresState.map(m => `- **${m.label}**: ${m.val} (${m.status})`).join("\n") + `\n\n`;
@@ -1914,8 +2141,8 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "x-user-email": authState.email || "",
-          "x-user-pass": authState.pass || "",
+          "x-user-email": authState.verifiedEmail ? authState.email : "",
+          "x-user-pass": authState.verifiedEmail ? authState.pass : "",
           "x-trial-used": String(getTrialUsed())
         },
         body: JSON.stringify(payload)
@@ -1930,7 +2157,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       }
 
       if (!res.ok) {
-        if (res.status === 402) {
+        if (res.status === 402 || res.status === 401) {
           updatePlanUI();
           accountModal.style.display = "grid";
         }
@@ -1945,9 +2172,6 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
 
     startBtn.addEventListener("click", async () => {
       const rawDesc = document.getElementById("desc").value.trim();
-      const triageText = selectedTriage.size
-        ? "\nMűhely-triázs: " + [...selectedTriage].join(", ")
-        : "";
       const measuresText = buildMeasuresSummary();
 
       const attachedLabels = [];
@@ -1955,12 +2179,13 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       if (photoSlots.fault.base64) attachedLabels.push("hibás/szerelendő rész fotó");
       const photoNote = attachedLabels.length ? `\nCsatolt képek: ${attachedLabels.join(" + ")}` : "";
 
-      const combinedUserText = (rawDesc || "Kérlek azonosítsd a képen látható eszközt/alkatrészt és adj hibamegoldást, robbantott ábra keresési kifejezéseket és lépéseket.") + photoNote + triageText + measuresText;
+      const combinedUserText = (rawDesc || "Kérlek azonosítsd a képen látható eszközt/alkatrészt és adj hibamegoldást, robbantott ábra keresési kifejezéseket és lépéseket.") + photoNote + measuresText;
 
       if (!rawDesc && !hasAnyPhoto()) {
         return alert("Adj meg leírást vagy válassz legalább egy fotót!");
       }
 
+      activeCaseId = "case_" + Date.now();
       startBtn.disabled = true;
       statusPill.textContent = "Elemzés folyamatban...";
       chatEl.innerHTML = "";
@@ -1979,7 +2204,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       userParts.push({ text: combinedUserText });
 
       history.push({ role: "user", parts: userParts });
-      appendMessage("user", (rawDesc || "(Csak kép csatolva)") + photoNote + triageText + measuresText);
+      appendMessage("user", (rawDesc || "(Csak kép csatolva)") + photoNote + measuresText);
 
       try {
         const data = await callApi({
@@ -1993,7 +2218,9 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         appendMessage("ai", reply, data.sources || []);
         extractStepsFromText(reply);
         extractPartChips(reply);
+        renderDynamicOptions(reply);
         followUpArea.style.display = "block";
+        persistCurrentCaseToAccount(false);
         statusPill.textContent = "Kész";
       } catch (err) {
         appendMessage("ai", "Hiba: " + err.message);
@@ -2027,6 +2254,8 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         appendMessage("ai", reply, data.sources || []);
         extractStepsFromText(reply);
         extractPartChips(reply);
+        renderDynamicOptions(reply);
+        persistCurrentCaseToAccount(false);
         statusPill.textContent = "Kész";
       } catch (err) {
         appendMessage("ai", "Hiba: " + err.message);
@@ -2047,16 +2276,17 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       btn.addEventListener("click", () => sendFollowUp(btn.dataset.quick));
     });
 
-    resetBtn.addEventListener("click", () => {
+    function startNewCaseCleanly() {
+      activeCaseId = null;
       history = [];
       stepsState = [];
       measuresState = [];
       detectedCodes = [];
-      selectedTriage.clear();
-      document.querySelectorAll(".choice-chip.active").forEach(c => c.classList.remove("active"));
       resetAllPhotosUI();
       document.getElementById("desc").value = "";
       followInput.value = "";
+      otherCustomInput.value = "";
+      otherCustomRow.classList.remove("open");
       sheetPreview.textContent = "";
       sheetPreview.style.display = "none";
       chatEl.innerHTML = "Még nincs elemzés.";
@@ -2065,16 +2295,20 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       statusPill.textContent = "Készen áll";
       renderChecklist();
       renderMeasures();
+      renderAccountHistory();
       partChipsEl.innerHTML = '<span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span>';
-    });
+    }
 
-    renderSavedCases();
+    resetBtn.addEventListener("click", startNewCaseCleanly);
+    newCaseSidebarBtn.addEventListener("click", startNewCaseCleanly);
+
+    renderAccountHistory();
     renderChecklist();
     renderMeasures();
     renderReference();
     updatePlanUI();
-    if (authState.email || authState.pass) {
-      refreshAuthStatus();
+    if (authState.verifiedEmail && authState.pass) {
+      refreshAuthStatus(authState.email, authState.pass);
     }
   </script>
 </body>

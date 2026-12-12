@@ -1,3 +1,12 @@
+import crypto from "node:crypto";
+
+function safeEqual(a, b) {
+  const bufA = Buffer.from(String(a ?? ""));
+  const bufB = Buffer.from(String(b ?? ""));
+  if (bufA.length === 0 || bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: { message: "Csak POST kérés engedélyezett." } });
@@ -8,30 +17,60 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: { message: "Szerveroldali GEMINI_API_KEY nincs beállítva." } });
   }
 
-  const authEmail = (req.headers["x-user-email"] || "").trim().toLowerCase();
-  const authPass = (req.headers["x-user-pass"] || "").trim();
+  const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+
+  const authEmail = String(req.headers["x-user-email"] || "").trim().toLowerCase();
+  const authPass = String(req.headers["x-user-pass"] || "").trim();
   const rawTrialUsed = Number(req.headers["x-trial-used"] || 0);
   const trialUsed = Number.isFinite(rawTrialUsed) && rawTrialUsed >= 0 ? Math.floor(rawTrialUsed) : 0;
 
-  const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-  const adminPass = (process.env.ADMIN_PASSWORD || "").trim();
-  const proCode = (process.env.PRO_ACCESS_CODE || "").trim();
+  const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  const adminPass = String(process.env.ADMIN_PASSWORD || "").trim();
+  const proCodes = String(process.env.PRO_ACCESS_CODE || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 
-  const isAdmin = Boolean(adminEmail && adminPass && authEmail === adminEmail && authPass === adminPass);
-  const isProSubscriber = Boolean(proCode && authPass === proCode && !isAdmin);
+  // Ha valaki e-maillel próbál belépni jelszó / PRO kód nélkül, azonnal elutasítjuk
+  if (authEmail && !authPass) {
+    return res.status(401).json({
+      error: { message: "E-maillel történő belépéshez jelszó vagy PRO előfizetői kód szükséges." }
+    });
+  }
 
-  if (req.body?.checkAuthOnly) {
+  const isAdmin = Boolean(
+    adminEmail &&
+    adminPass &&
+    authEmail &&
+    safeEqual(authEmail, adminEmail) &&
+    safeEqual(authPass, adminPass)
+  );
+
+  const isProSubscriber = Boolean(
+    !isAdmin &&
+    authPass &&
+    proCodes.some((code) => safeEqual(authPass, code))
+  );
+
+  if (body.checkAuthOnly) {
     if (isAdmin) {
       return res.status(200).json({ role: "admin", plan: "PRO (Admin - Korlátlan)", remaining: 999999 });
     }
     if (isProSubscriber) {
       return res.status(200).json({ role: "pro", plan: "PRO Előfizető", remaining: 999999 });
     }
-    if (authEmail && authPass) {
+    if (authPass) {
       return res.status(401).json({ error: { message: "Hibás Admin jelszó vagy előfizetői kód." } });
     }
     const left = Math.max(0, 3 - trialUsed);
     return res.status(200).json({ role: "trial", plan: `Ingyenes próba (${left}/3 hátra)`, remaining: left });
+  }
+
+  // Ha valaki megadott jelszót/kódot egy elemzésnél, de az sem admin és sem PRO kód
+  if (!isAdmin && !isProSubscriber && authPass) {
+    return res.status(401).json({
+      error: { message: "Érvénytelen jelszó vagy PRO előfizetői kód." }
+    });
   }
 
   if (!isAdmin && !isProSubscriber && trialUsed >= 3) {
@@ -41,7 +80,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { model, contents, systemPrompt, useSearch, payload } = req.body || {};
+    const { model, contents, systemPrompt, useSearch, payload } = body;
     const allowedModels = ["gemini-3.5-flash-lite", "gemini-2.0-flash"];
     const targetModel = allowedModels.includes(model) ? model : "gemini-3.5-flash-lite";
 
