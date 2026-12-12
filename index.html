@@ -739,35 +739,32 @@
       color: #ffffff;
     }
 
-    .ref-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.55rem 0.7rem;
+    .ref-selected-card {
+      margin-top: 0.55rem;
+      padding: 0.65rem 0.75rem;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      font-size: 0.85rem;
-      margin-top: 0.45rem;
+      font-size: 0.86rem;
     }
 
     .ref-item-actions {
       display: flex;
-      gap: 0.35rem;
-      flex-shrink: 0;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.55rem;
     }
 
     .mini-btn {
       all: unset;
       cursor: pointer;
-      min-height: 30px;
-      padding: 0 0.55rem;
+      min-height: 32px;
+      padding: 0 0.6rem;
       border-radius: 8px;
       background: var(--surface-3);
       border: 1px solid #384761;
       color: #e2e8f0;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -986,14 +983,14 @@
           <button type="button" class="ref-tab" data-ref="tips">Saját tippek</button>
         </div>
 
-        <input id="refSearch" type="text" placeholder="Szűrés (pl. 6001, M6, ratchet)..." style="margin-top:0.55rem; min-height:40px; font-size:0.88rem;" />
+        <select id="refSelect" style="margin-top:0.55rem; min-height:44px; font-size:0.9rem;"></select>
 
-        <div id="tipAddRow" style="display:none; margin-top:0.5rem;">
-          <input id="newTipText" type="text" placeholder="Új bevált műhely-trükk mentése..." style="min-height:40px; font-size:0.88rem;" />
-          <button type="button" class="secondary" id="saveTipBtn" style="margin-top:0.45rem; min-height:38px; font-size:0.84rem;">+ Tipp mentése</button>
+        <div id="tipAddRow" style="display:none; margin-top:0.55rem;">
+          <input id="newTipText" type="text" placeholder="Új bevált műhely-trükk mentése..." style="min-height:42px; font-size:0.88rem;" />
+          <button type="button" class="secondary" id="saveTipBtn" style="margin-top:0.45rem; min-height:40px; font-size:0.86rem;">+ Tipp mentése</button>
         </div>
 
-        <div id="refList"></div>
+        <div id="refDetailBox" class="ref-selected-card"></div>
       </div>
 
       <div class="box" style="margin-bottom:0;">
@@ -1103,11 +1100,11 @@
     const buildSheetBtn = document.getElementById("buildSheetBtn");
     const copySheetBtn = document.getElementById("copySheetBtn");
     const sheetPreview = document.getElementById("sheetPreview");
-    const refSearch = document.getElementById("refSearch");
+    const refSelect = document.getElementById("refSelect");
     const tipAddRow = document.getElementById("tipAddRow");
     const newTipText = document.getElementById("newTipText");
     const saveTipBtn = document.getElementById("saveTipBtn");
-    const refList = document.getElementById("refList");
+    const refDetailBox = document.getElementById("refDetailBox");
     const sendWithMeasuresBtn = document.getElementById("sendWithMeasuresBtn");
     const statusPill = document.getElementById("statusPill");
     const startBtn = document.getElementById("startBtn");
@@ -1162,6 +1159,7 @@
     let measuresState = [];
     let detectedCodes = [];
     let activeRefTab = "bearings";
+    let currentRefItems = [];
     const selectedTriage = new Set();
 
     let authState = { email: "", pass: "", role: "trial", plan: "Ingyenes próba" };
@@ -1587,84 +1585,100 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       descArea.focus();
     }
 
-    function renderReference() {
-      const q = (refSearch.value || "").trim().toLowerCase();
-      tipAddRow.style.display = activeRefTab === "tips" ? "block" : "none";
-      refList.innerHTML = "";
+    function renderSelectedRefDetail() {
+      const idx = Number(refSelect.value);
+      const item = currentRefItems[idx];
+      refDetailBox.innerHTML = "";
 
-      if (activeRefTab === "bearings" || activeRefTab === "torque") {
-        const source = activeRefTab === "bearings" ? BEARINGS_REF : TORQUE_REF;
-        const filtered = source.filter(item =>
-          !q || item.title.toLowerCase().includes(q) || item.info.toLowerCase().includes(q)
-        );
-        if (!filtered.length) {
-          refList.innerHTML = '<span class="hint">Nincs találat erre a szűrőre.</span>';
-          return;
-        }
-        filtered.forEach(item => {
-          const row = document.createElement("div");
-          row.className = "ref-item";
-          row.innerHTML = `<div><strong>${escapeHtml(item.title)}</strong><div class="hint" style="margin-top:0.1rem;">${escapeHtml(item.info)}</div></div>`;
-          const actions = document.createElement("div");
-          actions.className = "ref-item-actions";
-
-          const addDescBtn = document.createElement("button");
-          addDescBtn.type = "button";
-          addDescBtn.className = "mini-btn";
-          addDescBtn.textContent = "+ Leírásba";
-          addDescBtn.addEventListener("click", () => appendToDesc(`${item.title} (${item.info})`));
-
-          const imgBtn = document.createElement("a");
-          imgBtn.className = "mini-btn";
-          imgBtn.style.textDecoration = "none";
-          imgBtn.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(item.title + " bearing OR diagram");
-          imgBtn.target = "_blank";
-          imgBtn.rel = "noopener noreferrer";
-          imgBtn.textContent = "Kép";
-
-          actions.appendChild(addDescBtn);
-          actions.appendChild(imgBtn);
-          row.appendChild(actions);
-          refList.appendChild(row);
-        });
+      if (!item) {
+        refDetailBox.innerHTML = '<span class="hint">Válassz elemet a legördülő listából.</span>';
         return;
       }
 
-      const tips = getCustomTips();
-      const filteredTips = tips.filter(t => !q || t.toLowerCase().includes(q));
-      if (!filteredTips.length) {
-        refList.innerHTML = '<span class="hint">Még nincs mentett saját tipp. Adj hozzá egyet felül!</span>';
-        return;
-      }
+      const titleDiv = document.createElement("div");
+      titleDiv.innerHTML = `<strong>${escapeHtml(item.title)}</strong>`;
 
-      filteredTips.forEach((tipText, idx) => {
-        const row = document.createElement("div");
-        row.className = "ref-item";
-        row.innerHTML = `<div>${escapeHtml(tipText)}</div>`;
-        const actions = document.createElement("div");
-        actions.className = "ref-item-actions";
+      const infoDiv = document.createElement("div");
+      infoDiv.className = "hint";
+      infoDiv.style.marginTop = "0.2rem";
+      infoDiv.textContent = item.info;
 
-        const useBtn = document.createElement("button");
-        useBtn.type = "button";
-        useBtn.className = "mini-btn";
-        useBtn.textContent = "+ Leírásba";
-        useBtn.addEventListener("click", () => appendToDesc(`Bevált tipp: ${tipText}`));
+      const actions = document.createElement("div");
+      actions.className = "ref-item-actions";
 
+      const addDescBtn = document.createElement("button");
+      addDescBtn.type = "button";
+      addDescBtn.className = "mini-btn";
+      addDescBtn.textContent = "+ Leírásba";
+      addDescBtn.addEventListener("click", () => appendToDesc(`${item.title} — ${item.info}`));
+      actions.appendChild(addDescBtn);
+
+      if (activeRefTab !== "tips") {
+        const imgBtn = document.createElement("a");
+        imgBtn.className = "mini-btn";
+        imgBtn.style.textDecoration = "none";
+        imgBtn.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(item.title + " bearing OR diagram");
+        imgBtn.target = "_blank";
+        imgBtn.rel = "noopener noreferrer";
+        imgBtn.textContent = "Google Képek";
+        actions.appendChild(imgBtn);
+      } else {
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "mini-del";
-        delBtn.textContent = "✕";
+        delBtn.textContent = "✕ Törlés";
+        delBtn.style.width = "auto";
+        delBtn.style.padding = "0 0.55rem";
         delBtn.addEventListener("click", () => {
           const next = getCustomTips().filter((_, i) => i !== idx);
           setCustomTips(next);
           renderReference();
         });
-
-        actions.appendChild(useBtn);
         actions.appendChild(delBtn);
-        row.appendChild(actions);
-        refList.appendChild(row);
+      }
+
+      refDetailBox.appendChild(titleDiv);
+      refDetailBox.appendChild(infoDiv);
+      refDetailBox.appendChild(actions);
+    }
+
+    function renderReference() {
+      tipAddRow.style.display = activeRefTab === "tips" ? "block" : "none";
+      refSelect.innerHTML = "";
+
+      if (activeRefTab === "bearings") {
+        currentRefItems = BEARINGS_REF;
+      } else if (activeRefTab === "torque") {
+        currentRefItems = TORQUE_REF;
+      } else {
+        currentRefItems = getCustomTips().map((t, i) => ({
+          title: `Saját tipp #${i + 1}`,
+          info: t
+        }));
+      }
+
+      if (!currentRefItems.length) {
+        const opt = document.createElement("option");
+        opt.value = "-1";
+        opt.textContent = activeRefTab === "tips"
+          ? "Még nincs mentett saját tipp"
+          : "Nincs elem a listában";
+        refSelect.appendChild(opt);
+        renderSelectedRefDetail();
+        return;
+      }
+
+      currentRefItems.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = activeRefTab === "tips"
+          ? `${item.title}: ${item.info.slice(0, 46)}${item.info.length > 46 ? "…" : ""}`
+          : item.title;
+        refSelect.appendChild(opt);
       });
+
+      refSelect.value = "0";
+      renderSelectedRefDetail();
     }
 
     document.querySelectorAll(".ref-tab").forEach(tab => {
@@ -1676,7 +1690,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       });
     });
 
-    refSearch.addEventListener("input", renderReference);
+    refSelect.addEventListener("change", renderSelectedRefDetail);
 
     saveTipBtn.addEventListener("click", () => {
       const val = newTipText.value.trim();
