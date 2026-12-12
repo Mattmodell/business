@@ -108,6 +108,20 @@
       align-items: center;
     }
 
+    .conv-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+    }
+
+    @media (max-width: 560px) {
+      .conv-row { grid-template-columns: 1fr; }
+    }
+
     .grid-main {
       display: grid;
       grid-template-columns: 1.35fr 0.95fr;
@@ -151,6 +165,7 @@
     input[type="password"],
     input[type="email"],
     input[type="text"],
+    input[type="number"],
     select,
     textarea {
       width: 100%;
@@ -681,6 +696,18 @@
       font-weight: 600;
     }
 
+    .sheet-preview {
+      margin-top: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      font-size: 0.86rem;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      display: none;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -706,7 +733,7 @@
   <div class="header">
     <div>
       <h1>Workshop Pro — Hibadiagnosztika</h1>
-      <p class="subtitle">Robbantott ábrák, triázs, mérési napló és lépésről lépésre hibamegoldó.</p>
+      <p class="subtitle">Robbantott ábrák, triázs, mérési napló, munkalap és lépésről lépésre hibamegoldó.</p>
     </div>
     <div class="header-actions">
       <span id="planBadge" class="plan-badge">Ingyenes próba (3/3)</span>
@@ -839,6 +866,28 @@
           <button type="button" class="secondary" id="addMeasureBtn" style="padding:0.65rem 0.85rem; font-size:0.88rem;">+ Felvisz</button>
         </div>
         <div id="measureList" class="measure-list"><span class="hint">Még nincs rögzített mérés.</span></div>
+
+        <div class="conv-row">
+          <input id="convInput" type="number" step="any" placeholder="Szám (pl. 25)" />
+          <select id="convMode">
+            <option value="nm_to_ftlb">Nm → ft·lbs</option>
+            <option value="ftlb_to_nm">ft·lbs → Nm</option>
+            <option value="bar_to_psi">bar → PSI</option>
+            <option value="psi_to_bar">PSI → bar</option>
+            <option value="mm_to_in">mm → inch</option>
+          </select>
+          <button type="button" class="secondary" id="convToMeasureBtn" style="width:auto; min-height:42px; padding:0.45rem 0.75rem; font-size:0.84rem;">Naplóba</button>
+        </div>
+        <div id="convResult" class="hint" style="margin-top:0.4rem;">Átváltás: írj be egy számot.</div>
+      </div>
+
+      <div class="box" style="margin-bottom:0;">
+        <div class="chat-header">
+          <strong>Munkalap / Alkatrész-összefoglaló</strong>
+          <button type="button" class="link-btn" id="copySheetBtn">Másolás</button>
+        </div>
+        <button type="button" class="secondary" id="buildSheetBtn" style="font-size:0.88rem;">Munkalap összeállítása</button>
+        <div id="sheetPreview" class="sheet-preview"></div>
       </div>
 
       <div class="box" style="margin-bottom:0;">
@@ -919,6 +968,13 @@
     const mValInput = document.getElementById("mVal");
     const mStatusSelect = document.getElementById("mStatus");
     const addMeasureBtn = document.getElementById("addMeasureBtn");
+    const convInput = document.getElementById("convInput");
+    const convMode = document.getElementById("convMode");
+    const convResult = document.getElementById("convResult");
+    const convToMeasureBtn = document.getElementById("convToMeasureBtn");
+    const buildSheetBtn = document.getElementById("buildSheetBtn");
+    const copySheetBtn = document.getElementById("copySheetBtn");
+    const sheetPreview = document.getElementById("sheetPreview");
     const sendWithMeasuresBtn = document.getElementById("sendWithMeasuresBtn");
     const statusPill = document.getElementById("statusPill");
     const startBtn = document.getElementById("startBtn");
@@ -936,6 +992,7 @@
     let history = [];
     let stepsState = [];
     let measuresState = [];
+    let detectedCodes = [];
     const selectedTriage = new Set();
 
     let authState = { email: "", pass: "", role: "trial", plan: "Ingyenes próba" };
@@ -1239,14 +1296,14 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         if (clean.length >= 3 && clean.length <= 28) matches.add(clean);
       }
 
+      detectedCodes = [...matches].slice(0, 10);
       partChipsEl.innerHTML = "";
-      const list = [...matches].slice(0, 10);
-      if (!list.length) {
+      if (!detectedCodes.length) {
         partChipsEl.innerHTML = '<span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span>';
         return;
       }
 
-      list.forEach(code => {
+      detectedCodes.forEach(code => {
         const a = document.createElement("a");
         a.className = "part-chip";
         a.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(code + " exploded view OR spare parts");
@@ -1289,6 +1346,97 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       mLabelInput.value = "";
       mValInput.value = "";
       renderMeasures();
+    });
+
+    function computeConversion() {
+      const raw = parseFloat(convInput.value);
+      if (!Number.isFinite(raw)) {
+        convResult.textContent = "Átváltás: írj be egy számot.";
+        return null;
+      }
+      const mode = convMode.value;
+      if (mode === "nm_to_ftlb") {
+        const out = (raw * 0.737562).toFixed(2);
+        convResult.textContent = `${raw} Nm = ${out} ft·lbs`;
+        return { formatted: `${raw} Nm (${out} ft·lbs)` };
+      }
+      if (mode === "ftlb_to_nm") {
+        const out = (raw * 1.355818).toFixed(2);
+        convResult.textContent = `${raw} ft·lbs = ${out} Nm`;
+        return { formatted: `${raw} ft·lbs (${out} Nm)` };
+      }
+      if (mode === "bar_to_psi") {
+        const out = (raw * 14.5038).toFixed(1);
+        convResult.textContent = `${raw} bar = ${out} PSI`;
+        return { formatted: `${raw} bar (${out} PSI)` };
+      }
+      if (mode === "psi_to_bar") {
+        const out = (raw * 0.0689476).toFixed(2);
+        convResult.textContent = `${raw} PSI = ${out} bar`;
+        return { formatted: `${raw} PSI (${out} bar)` };
+      }
+      const out = (raw / 25.4).toFixed(3);
+      convResult.textContent = `${raw} mm = ${out} inch`;
+      return { formatted: `${raw} mm (${out} in)` };
+    }
+
+    convInput.addEventListener("input", computeConversion);
+    convMode.addEventListener("change", computeConversion);
+
+    convToMeasureBtn.addEventListener("click", () => {
+      const res = computeConversion();
+      if (!res) return;
+      const label = mLabelInput.value.trim() || "Átváltott érték";
+      measuresState.push({ label, val: res.formatted, status: mStatusSelect.value });
+      renderMeasures();
+    });
+
+    function buildWorkSheetText() {
+      const descVal = document.getElementById("desc").value.trim() || "(Nincs megadott leírás)";
+      const triageVal = selectedTriage.size ? [...selectedTriage].join(", ") : "Nincs kiválasztva";
+      const doneSteps = stepsState.filter(s => s.done).map(s => `✓ ${s.text}`);
+      const openSteps = stepsState.filter(s => !s.done).map(s => `• ${s.text}`);
+      const measLines = measuresState.length
+        ? measuresState.map(m => `• ${m.label}: ${m.val} (${m.status})`).join("\n")
+        : "• Nincs rögzített mérés";
+      const codeLines = detectedCodes.length
+        ? detectedCodes.join(", ")
+        : "Nincs kigyűjtött kód";
+
+      return [
+        "MŰHELY MUNKALAP / ÖSSZEFOGLALÓ",
+        `Eset: ${descVal}`,
+        `Triázs: ${triageVal}`,
+        "",
+        "Mérések / beállítások:",
+        measLines,
+        "",
+        `Elvégzett lépések (${doneSteps.length}/${stepsState.length}):`,
+        doneSteps.length ? doneSteps.join("\n") : "• Még nincs bepipált lépés",
+        "",
+        "Hátralévő lépések:",
+        openSteps.length ? openSteps.join("\n") : "• Nincs nyitott lépés",
+        "",
+        `Kódok / alkatrészek: ${codeLines}`
+      ].join("\n");
+    }
+
+    buildSheetBtn.addEventListener("click", () => {
+      sheetPreview.textContent = buildWorkSheetText();
+      sheetPreview.style.display = "block";
+    });
+
+    copySheetBtn.addEventListener("click", async () => {
+      const txt = sheetPreview.style.display === "block" && sheetPreview.textContent
+        ? sheetPreview.textContent
+        : buildWorkSheetText();
+      sheetPreview.textContent = txt;
+      sheetPreview.style.display = "block";
+      try {
+        await navigator.clipboard.writeText(txt);
+        copySheetBtn.textContent = "Másolva ✓";
+        setTimeout(() => (copySheetBtn.textContent = "Másolás"), 1400);
+      } catch {}
     });
 
     function buildMeasuresSummary() {
@@ -1582,11 +1730,14 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       history = [];
       stepsState = [];
       measuresState = [];
+      detectedCodes = [];
       selectedTriage.clear();
       document.querySelectorAll(".choice-chip.active").forEach(c => c.classList.remove("active"));
       resetPhotoUI();
       document.getElementById("desc").value = "";
       followInput.value = "";
+      sheetPreview.textContent = "";
+      sheetPreview.style.display = "none";
       chatEl.innerHTML = "Még nincs elemzés.";
       chatEl.classList.add("hint");
       followUpArea.style.display = "none";
