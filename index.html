@@ -92,12 +92,6 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.3);
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.9rem;
-    }
-
     .grid-3 {
       display: grid;
       grid-template-columns: 1.1fr 1fr 0.7fr auto;
@@ -112,7 +106,7 @@
     }
 
     @media (max-width: 860px) {
-      .grid-2, .grid-3, .grid-main { grid-template-columns: 1fr; }
+      .grid-3, .grid-main { grid-template-columns: 1fr; }
     }
 
     label {
@@ -124,7 +118,7 @@
       color: #e2e8f0;
     }
 
-    .grid-2 label, .grid-3 label { margin-top: 0.1rem; }
+    .grid-3 label { margin-top: 0.1rem; }
 
     input[type="password"],
     input[type="email"],
@@ -172,10 +166,8 @@
       gap: 1rem;
       flex-wrap: wrap;
       transition: border-color 0.16s ease, background 0.16s ease;
-      cursor: pointer;
     }
 
-    .upload-zone:hover,
     .upload-zone.dragover {
       border-color: var(--accent);
       background: rgba(59, 130, 246, 0.09);
@@ -222,12 +214,18 @@
 
     .pick-btn {
       width: auto;
-      padding: 0.56rem 0.95rem;
+      padding: 0.56rem 0.92rem;
       font-size: 0.88rem;
       border-radius: 9px;
       background: var(--accent);
       color: #fff;
       font-weight: 700;
+    }
+
+    .pick-btn.secondary-pick {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
     }
 
     .clear-photo-btn {
@@ -281,7 +279,7 @@
       display: flex;
       align-items: flex-start;
       gap: 0.65rem;
-      margin-top: 0.85rem;
+      margin-top: 0.75rem;
       padding: 0.65rem 0.8rem;
       border-radius: 10px;
       background: rgba(26, 33, 46, 0.7);
@@ -618,36 +616,21 @@
   </div>
 
   <div class="box">
-    <div class="grid-2">
-      <div>
-        <label for="modelSelect">Elemző modell</label>
-        <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (Alapértelmezett)</option>
-          <option value="gemini-2.0-flash">gemini-2.0-flash (Tartalék)</option>
-        </select>
-      </div>
-      <div>
-        <label>Műhely-mód</label>
-        <label class="checkbox-row" for="useSearch" style="margin-top:0;">
-          <input id="useSearch" type="checkbox" />
-          <span>Élő Google keresés (alapból kikapcsolva)</span>
-        </label>
-      </div>
-    </div>
+    <label style="margin-top:0;">Fotó (hibakód, adattábla, alkatrész, fék, váltó, teleszkóp...)</label>
+    <input id="galleryInput" class="sr-file-input" type="file" accept="image/*" />
+    <input id="cameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
 
-    <label>Fotó (hibakód, adattábla, alkatrész, fék, váltó, teleszkóp...)</label>
-    <input id="photo" class="sr-file-input" type="file" accept="image/*" capture="environment" />
-
-    <div id="uploadZone" class="upload-zone" role="button" tabindex="0" aria-label="Fotó feltöltése vagy húzása">
+    <div id="uploadZone" class="upload-zone">
       <div class="upload-left">
         <div class="upload-icon">📷</div>
         <div>
-          <div class="upload-title" id="uploadTitle">Kattints vagy húzz ide egy fotót</div>
-          <div class="upload-sub" id="photoInfo">Automatikusan tömörítve feltöltés előtt • JPG, PNG, WEBP</div>
+          <div class="upload-title" id="uploadTitle">Válassz forrást a fotóhoz</div>
+          <div class="upload-sub" id="photoInfo">Galéria/fájl vagy kamera • Automatikus tömörítés</div>
         </div>
       </div>
       <div class="upload-actions">
-        <button type="button" class="pick-btn" id="pickPhotoBtn">Fotó kiválasztása</button>
+        <button type="button" class="pick-btn" id="pickGalleryBtn">Galéria / Fájl</button>
+        <button type="button" class="pick-btn secondary-pick" id="pickCameraBtn">Kamera</button>
         <button type="button" class="clear-photo-btn" id="clearPhotoBtn">Kép törlése</button>
       </div>
     </div>
@@ -655,6 +638,11 @@
     <div id="previewWrap" class="preview-wrap">
       <img id="preview" class="preview" alt="Előnézet" />
     </div>
+
+    <label class="checkbox-row" for="useSearch">
+      <input id="useSearch" type="checkbox" />
+      <span>Élő Google keresés bekapcsolása (csak ha extra friss infóra/rajzra van szükség)</span>
+    </label>
 
     <label for="desc">Mi a gond? (eszköz/bicikli típusa, tünetek, mit próbáltál)</label>
     <textarea id="desc" placeholder="Pl.: DT Swiss 240 hátsó agy szétszedése és újrazsírzása, vagy Bosch mosógép E18 hibakód..."></textarea>
@@ -795,7 +783,7 @@
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
 
-    const STORAGE_MODEL = "diag_tool_model_v2";
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
     const STORAGE_CASES = "diag_tool_saved_cases_v2";
     const STORAGE_AUTH = "workshop_pro_auth_v1";
     const STORAGE_TRIAL = "workshop_pro_trial_used_v1";
@@ -811,9 +799,11 @@
     const logoutAccountBtn = document.getElementById("logoutAccountBtn");
 
     const sampleBtn = document.getElementById("sampleBtn");
-    const photoInput = document.getElementById("photo");
+    const galleryInput = document.getElementById("galleryInput");
+    const cameraInput = document.getElementById("cameraInput");
     const uploadZone = document.getElementById("uploadZone");
-    const pickPhotoBtn = document.getElementById("pickPhotoBtn");
+    const pickGalleryBtn = document.getElementById("pickGalleryBtn");
+    const pickCameraBtn = document.getElementById("pickCameraBtn");
     const clearPhotoBtn = document.getElementById("clearPhotoBtn");
     const uploadTitle = document.getElementById("uploadTitle");
     const photoInfo = document.getElementById("photoInfo");
@@ -839,7 +829,6 @@
     const followUpArea = document.getElementById("followUpArea");
     const followInput = document.getElementById("followInput");
     const sendFollowBtn = document.getElementById("sendFollowBtn");
-    const modelSelect = document.getElementById("modelSelect");
     const useSearchCheckbox = document.getElementById("useSearch");
 
     let base64Image = null;
@@ -933,15 +922,6 @@
       updatePlanUI();
     });
 
-    const savedModel = localStorage.getItem(STORAGE_MODEL);
-    if (savedModel && [...modelSelect.options].some(o => o.value === savedModel)) {
-      modelSelect.value = savedModel;
-    }
-
-    modelSelect.addEventListener("change", () => {
-      localStorage.setItem(STORAGE_MODEL, modelSelect.value);
-    });
-
     document.querySelectorAll(".choice-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         const val = chip.dataset.val;
@@ -973,397 +953,116 @@ Bármilyen tárgyról, gépről, szerszámról, járműről vagy kerékpár-alka
 Válaszolj magyarul, átláthatóan, lényegre törően.
     `.trim();
 
-    function formatMarkdown(text) {
-      let html = text
+    function escapeHtml(str) {
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-      html = html.replace(/^(?:---|\*\*\*)\s*$/gm, "<hr>");
+    function formatMarkdown(text) {
+      let html = escapeHtml(text);
+      html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+        const cleanUrl = url.replace(/&amp;/g, "&");
+        return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+      });
+      html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
       html = html.replace(/^###\s+(.+)$/gm, "<h3>$1</h3>");
-      html = html.replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-        '<a href="$2" target="_blank" rel="noopener noreferrer">🖼️ $1</a>'
-      );
-      html = html.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-      html = html.replace(/^\s*\*\s+/gm, "• ");
-      html = html.replace(/\*+$/gm, "");
-      html = html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
-      html = html.replace(/\n{3,}/g, "\n\n");
-
+      html = html.replace(/^##\s+(.+)$/gm, "<h3>$1</h3>");
+      html = html.replace(/^---$/gm, "<hr>");
       return html;
     }
 
-    function extractSources(candidate) {
-      const chunks = candidate?.groundingMetadata?.groundingChunks || [];
-      const seen = new Set();
-      const links = [];
-      for (const ch of chunks) {
-        const uri = ch?.web?.uri;
-        if (!uri || seen.has(uri)) continue;
-        seen.add(uri);
-        const title = ch?.web?.title || uri;
-        links.push(`<a href="${uri.replace(/"/g, "&quot;")}" target="_blank" rel="noopener noreferrer">${title.replace(/</g, "&lt;")}</a>`);
-      }
-      return links;
-    }
-
-    function extractStepsFromAiText(aiText) {
-      const lines = aiText.split("\n");
-      const found = [];
-      for (const line of lines) {
-        const clean = line.replace(/\*\*|\[[^\]]+\]\([^)]+\)|\*|#/g, "").trim();
-        const m = clean.match(/^(?:•\s*)?(?:\d+[.)]\s+)(.{8,160})$/);
-        if (m) {
-          const candidate = m[1].replace(/\s+/g, " ").trim();
-          if (!candidate.toLowerCase().startsWith("google képek") && !candidate.toLowerCase().startsWith("robbantott ábra")) {
-            found.push(candidate);
-          }
-        }
-      }
-      for (const s of found) {
-        const key = s.toLowerCase().slice(0, 48);
-        if (!stepsState.some(existing => existing.text.toLowerCase().slice(0, 48) === key)) {
-          stepsState.push({ id: "step_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), text: s, done: false });
-        }
-      }
-    }
-
-    function renderChecklist() {
-      const doneCount = stepsState.filter(s => s.done).length;
-      progressPill.textContent = `${doneCount} / ${stepsState.length} kész`;
-
-      if (stepsState.length === 0) {
-        checklistEl.innerHTML = '<span class="hint">A válaszokból automatikusan összegyűjti a lépéseket.</span>';
-        return;
-      }
-
-      checklistEl.innerHTML = stepsState.map(st => `
-        <label class="checklist-item ${st.done ? "done" : ""}">
-          <input type="checkbox" data-step-id="${st.id}" ${st.done ? "checked" : ""} />
-          <span>${st.text.replace(/</g, "&lt;")}</span>
-        </label>
-      `).join("");
-
-      checklistEl.querySelectorAll("input[data-step-id]").forEach(inp => {
-        inp.addEventListener("change", () => {
-          const item = stepsState.find(x => x.id === inp.dataset.stepId);
-          if (item) {
-            item.done = inp.checked;
-            renderChecklist();
-          }
-        });
-      });
-    }
-
-    function renderMeasures() {
-      if (measuresState.length === 0) {
-        measureListEl.innerHTML = '<span class="hint">Még nincs rögzített mérés.</span>';
-        return;
-      }
-      measureListEl.innerHTML = measuresState.map((m, idx) => `
-        <div class="measure-row">
-          <span><strong>${m.label.replace(/</g, "&lt;")}</strong>: ${m.val.replace(/</g, "&lt;")} <em>(${m.status})</em></span>
-          <button type="button" class="mini-del" data-del-m="${idx}" title="Törlés">×</button>
-        </div>
-      `).join("");
-
-      measureListEl.querySelectorAll("[data-del-m]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          measuresState.splice(Number(btn.dataset.delM), 1);
-          renderMeasures();
-        });
-      });
-    }
-
-    addMeasureBtn.addEventListener("click", () => {
-      const label = mLabelInput.value.trim();
-      const val = mValInput.value.trim();
-      if (!label || !val) {
-        alert("Add meg a mért tételt és az értéket is!");
-        return;
-      }
-      measuresState.push({ label, val, status: mStatusSelect.value });
-      mLabelInput.value = "";
-      mValInput.value = "";
-      renderMeasures();
-    });
-
-    function renderPartChips() {
-      const fullAiText = history
-        .filter(h => h.role === "model")
-        .flatMap(h => (h.parts || []).map(p => p.text || ""))
-        .join("\n");
-
-      if (!fullAiText.trim()) {
-        partChipsEl.innerHTML = '<span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span>';
-        return;
-      }
-
-      const patterns = [
-        /\bE\d{1,3}\b/g,
-        /\bBL-[A-Z0-9-]+\b/gi,
-        /\bBR-[A-Z0-9-]+\b/gi,
-        /\b\d{6,10}\b/g,
-        /\b6\d{3}(?:-\dRS|-2RS|Z)?\b/g
-      ];
-
-      const tokens = new Set();
-      for (const pat of patterns) {
-        const matches = fullAiText.match(pat) || [];
-        for (const m of matches) {
-          const clean = m.trim();
-          if (clean.length >= 2 && clean.length <= 16) tokens.add(clean);
-          if (tokens.size >= 10) break;
-        }
-        if (tokens.size >= 10) break;
-      }
-
-      if (tokens.size === 0) {
-        partChipsEl.innerHTML = '<span class="hint">Nem talált külön kódot vagy cikkszámot a válaszban.</span>';
-        return;
-      }
-
-      partChipsEl.innerHTML = [...tokens].map(tok => {
-        const url = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(tok + " exploded view spare part")}`;
-        return `<a class="part-chip" href="${url}" target="_blank" rel="noopener noreferrer">🔎 ${tok.replace(/</g, "&lt;")}</a>`;
-      }).join("");
-    }
-
-    function renderChat() {
-      if (history.length === 0) {
-        chatEl.innerHTML = '<span class="hint">Még nincs elemzés.</span>';
-        followUpArea.style.display = "none";
-        renderChecklist();
-        renderMeasures();
-        renderPartChips();
-        return;
-      }
-
-      chatEl.innerHTML = history.map((item, idx) => {
-        const isUser = item.role === "user";
-        const textParts = (item.parts || [])
-          .filter((p) => typeof p.text === "string")
-          .map((p) => p.text);
-        const hasImg = (item.parts || []).some((p) => !!p.inline_data);
-
-        let displayText = textParts.join("\n\n");
-        if (isUser && displayText.startsWith(systemPrompt)) {
-          const match = displayText.match(/Felhasználói leírás:\s*([\s\S]*)/);
-          displayText = match ? match[1].trim() : "Kép beküldve";
-        }
-        const imgBadge = hasImg ? "📷 [Fotó csatolva]\n" : "";
-        const sourcesHtml = (!isUser && item.sources && item.sources.length > 0)
-          ? `<div class="sources"><strong>Keresési források:</strong> ${item.sources.join(" • ")}</div>`
-          : "";
-
-        const copyBtnHtml = !isUser
-          ? `<button type="button" class="copy-btn" data-copy-idx="${idx}">Másolás</button>`
-          : "";
-
-        return `
-          <div class="msg ${isUser ? "user" : "ai"}">
-            <div class="msg-top">
-              <span class="msg-role">${isUser ? "Te" : "Asszisztens"}</span>
-              ${copyBtnHtml}
-            </div>
-            <div>${imgBadge}${formatMarkdown(displayText)}${sourcesHtml}</div>
-          </div>
-        `;
-      }).join("");
-
-      document.querySelectorAll("[data-copy-idx]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const idx = Number(btn.dataset.copyIdx);
-          const rawText = (history[idx]?.parts || [])
-            .filter((p) => typeof p.text === "string")
-            .map((p) => p.text)
-            .join("\n\n");
-          try {
-            await navigator.clipboard.writeText(rawText);
-            const prev = btn.textContent;
-            btn.textContent = "Másolva";
-            setTimeout(() => { btn.textContent = prev; }, 1400);
-          } catch {
-            btn.textContent = "Nem sikerült";
-          }
-        });
-      });
-
-      renderChecklist();
-      renderMeasures();
-      renderPartChips();
-      followUpArea.style.display = "block";
-      const lastMsg = chatEl.lastElementChild;
-      if (lastMsg) {
-        lastMsg.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
-
-    async function callBackendGemini(isInitialCase = false) {
-      startBtn.disabled = true;
-      sendFollowBtn.disabled = true;
-      sendWithMeasuresBtn.disabled = true;
-      statusPill.textContent = "Elemzés folyamatban...";
-
-      const selectedModel = modelSelect.value;
-      const apiContents = history.map((item) => ({
-        role: item.role,
-        parts: item.parts
-      }));
-
-      const payload = { contents: apiContents };
-      if (useSearchCheckbox.checked) {
-        payload.tools = [{ google_search: {} }];
-      }
-
-      try {
-        const res = await fetch("/api/diagnose", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-user-email": authState.email || "",
-            "x-user-pass": authState.pass || "",
-            "x-trial-used": String(getTrialUsed())
-          },
-          body: JSON.stringify({ model: selectedModel, payload })
-        });
-        const data = await res.json();
-
-        if (res.status === 402) {
-          history.push({
-            role: "model",
-            parts: [{ text: data.error?.message || "Lejárt az ingyenes próbaidőszak." }]
-          });
-          statusPill.textContent = "Előfizetés szükséges";
-          accountModal.style.display = "grid";
-        } else if (!res.ok) {
-          const msg = data.error?.message || res.statusText;
-          history.push({
-            role: "model",
-            parts: [{ text: "Hiba: " + msg }]
-          });
-          statusPill.textContent = "Hiba történt";
-        } else {
-          if (isInitialCase && authState.role === "trial") {
-            setTrialUsed(getTrialUsed() + 1);
-            updatePlanUI();
-          }
-          const cand = data.candidates?.[0];
-          const reply = cand?.content?.parts?.map((p) => p.text).filter(Boolean).join("\n") || "Nincs válasz.";
-          const sources = extractSources(cand);
-          extractStepsFromAiText(reply);
-          history.push({
-            role: "model",
-            parts: [{ text: reply }],
-            sources
-          });
-          statusPill.textContent = "Kész (" + selectedModel + ")";
-        }
-        renderChat();
-      } catch (err) {
-        history.push({
-          role: "model",
-          parts: [{ text: "Hálózati hiba: " + err.message }]
-        });
-        statusPill.textContent = "Hálózati hiba";
-        renderChat();
-      } finally {
-        startBtn.disabled = false;
-        sendFollowBtn.disabled = false;
-        sendWithMeasuresBtn.disabled = false;
-      }
-    }
-
-    function compressImageFile(file, maxDim = 1280, quality = 0.82) {
-      return new Promise((resolve, reject) => {
+    async function compressImage(file) {
+      const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              if (width >= height) {
-                height = Math.round((height * maxDim) / width);
-                width = maxDim;
-              } else {
-                width = Math.round((width * maxDim) / height);
-                height = maxDim;
-              }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-            const outMime = "image/jpeg";
-            const dataUrl = canvas.toDataURL(outMime, quality);
-            resolve({
-              dataUrl,
-              base64: dataUrl.split(",")[1],
-              mimeType: outMime,
-              origKb: Math.round(file.size / 1024),
-              newKb: Math.round((dataUrl.length * 3) / 4 / 1024)
-            });
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
+        reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+
+      const img = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = dataUrl;
+      });
+
+      const maxDim = 1280;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.82);
+      return {
+        dataUrl: compressedDataUrl,
+        base64: compressedDataUrl.split(",")[1],
+        mimeType: "image/jpeg",
+        width,
+        height
+      };
     }
 
-    function resetPhotoState() {
+    function resetPhotoUI() {
       base64Image = null;
       mimeType = null;
-      photoInput.value = "";
+      galleryInput.value = "";
+      cameraInput.value = "";
       preview.src = "";
       previewWrap.style.display = "none";
       clearPhotoBtn.style.display = "none";
-      uploadTitle.textContent = "Kattints vagy húzz ide egy fotót";
-      photoInfo.textContent = "Automatikusan tömörítve feltöltés előtt • JPG, PNG, WEBP";
+      uploadTitle.textContent = "Válassz forrást a fotóhoz";
+      photoInfo.textContent = "Galéria/fájl vagy kamera • Automatikus tömörítés";
     }
 
-    async function handleSelectedPhoto(file) {
-      if (!file) {
-        resetPhotoState();
-        return;
-      }
-      if (!file.type || !file.type.startsWith("image/")) {
-        alert("Kérlek képfájlt válassz!");
-        return;
-      }
+    async function handleFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      photoInfo.textContent = "Kép tömörítése...";
       try {
-        const comp = await compressImageFile(file);
-        base64Image = comp.base64;
-        mimeType = comp.mimeType;
-        preview.src = comp.dataUrl;
+        const compressed = await compressImage(file);
+        base64Image = compressed.base64;
+        mimeType = compressed.mimeType;
+        preview.src = compressed.dataUrl;
         previewWrap.style.display = "block";
         clearPhotoBtn.style.display = "inline-block";
         uploadTitle.textContent = file.name || "Kiválasztott fotó";
-        photoInfo.textContent = `Tömörítve: ${comp.origKb} KB → ~${comp.newKb} KB`;
+        photoInfo.textContent = `Tömörítve (${compressed.width}×${compressed.height}px, JPEG)`;
       } catch {
-        photoInfo.textContent = "A kép feldolgozása nem sikerült.";
+        alert("A kép feldolgozása nem sikerült.");
+        resetPhotoUI();
       }
     }
 
-    pickPhotoBtn.addEventListener("click", (e) => {
+    pickGalleryBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      photoInput.click();
+      galleryInput.click();
     });
 
-    clearPhotoBtn.addEventListener("click", (e) => {
+    pickCameraBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      resetPhotoState();
+      cameraInput.click();
     });
 
-    uploadZone.addEventListener("click", () => photoInput.click());
-    uploadZone.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        photoInput.click();
-      }
+    galleryInput.addEventListener("change", async (e) => {
+      await handleFile(e.target.files?.[0]);
+    });
+
+    cameraInput.addEventListener("change", async (e) => {
+      await handleFile(e.target.files?.[0]);
     });
 
     uploadZone.addEventListener("dragover", (e) => {
@@ -1379,70 +1078,174 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       e.preventDefault();
       uploadZone.classList.remove("dragover");
       const file = e.dataTransfer?.files?.[0];
-      if (file) handleSelectedPhoto(file);
+      if (file) handleFile(file);
     });
 
-    photoInput.addEventListener("change", (e) => {
-      handleSelectedPhoto(e.target.files?.[0]);
+    clearPhotoBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      resetPhotoUI();
     });
 
-    startBtn.addEventListener("click", async () => {
-      const desc = document.getElementById("desc").value.trim();
-      if (!base64Image && !desc && selectedTriage.size === 0) {
-        alert("Tölts fel egy fotót, válassz triázs-pontot vagy írj leírást!");
+    function renderChecklist() {
+      checklistEl.innerHTML = "";
+      if (!stepsState.length) {
+        checklistEl.innerHTML = '<span class="hint">A válaszokból automatikusan összegyűjti a lépéseket.</span>';
+        progressPill.textContent = "0 / 0 kész";
+        return;
+      }
+      const doneCount = stepsState.filter(s => s.done).length;
+      progressPill.textContent = `${doneCount} / ${stepsState.length} kész`;
+
+      stepsState.forEach((step, idx) => {
+        const label = document.createElement("label");
+        label.className = "checklist-item" + (step.done ? " done" : "");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = step.done;
+        cb.addEventListener("change", () => {
+          stepsState[idx].done = cb.checked;
+          renderChecklist();
+        });
+        const span = document.createElement("span");
+        span.textContent = step.text;
+        label.appendChild(cb);
+        label.appendChild(span);
+        checklistEl.appendChild(label);
+      });
+    }
+
+    function extractStepsFromText(text) {
+      const lines = text.split("\n");
+      const found = [];
+      for (const raw of lines) {
+        const line = raw.trim().replace(/^[-*•]\s*/, "");
+        if (/^(\d+[\.)]|lépés\s*\d+)/i.test(line) && line.length > 6 && line.length < 180) {
+          found.push(line.replace(/^\d+[\.)]\s*/, "").replace(/\*\*/g, ""));
+        }
+      }
+      if (found.length) {
+        stepsState = found.slice(0, 10).map(t => ({ text: t, done: false }));
+        renderChecklist();
+      }
+    }
+
+    function extractPartChips(text) {
+      const matches = new Set();
+      const codeRegex = /\b(?:[A-Z]{1,4}[-_ ]?\d{2,5}[A-Z0-9]*|\d{3,5}[A-Z]{1,3}|6\d{3}(?:\s*2RS|\s*RS|\s*ZZ)?|DT[- ]?\d{3}|Shimano\s+[A-Z0-9-]+|SRAM\s+[A-Z0-9-]+|Bosch\s+[A-Z0-9-]+)\b/g;
+      const found = text.match(codeRegex) || [];
+      for (const item of found) {
+        const clean = item.trim();
+        if (clean.length >= 3 && clean.length <= 28) matches.add(clean);
+      }
+
+      partChipsEl.innerHTML = "";
+      const list = [...matches].slice(0, 10);
+      if (!list.length) {
+        partChipsEl.innerHTML = '<span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span>';
         return;
       }
 
-      const triageSummary = selectedTriage.size > 0
-        ? `\nMűhely-triázs jelölések: ${[...selectedTriage].join(" | ")}`
-        : "";
-
-      history = [];
-      stepsState = [];
-      const parts = [{
-        text: systemPrompt + "\n\nFelhasználói leírás: " + (desc || "Nincs külön leírás.") + triageSummary
-      }];
-      if (base64Image) {
-        parts.push({
-          inline_data: {
-            mime_type: mimeType,
-            data: base64Image
-          }
-        });
-      }
-      history.push({ role: "user", parts });
-      renderChat();
-      await callBackendGemini(true);
-    });
-
-    async function sendFollowUp(text, includeMeasures = false) {
-      let trimmed = (text || "").trim();
-      if (includeMeasures && measuresState.length > 0) {
-        const mText = measuresState.map(m => `- ${m.label}: ${m.val} [${m.status}]`).join("\n");
-        trimmed = `${trimmed || "Értékeld a rögzített méréseket és add meg a következő lépést."}\n\nRögzített mérések:\n${mText}`;
-      }
-      if (!trimmed || history.length === 0) return;
-      history.push({ role: "user", parts: [{ text: trimmed }] });
-      followInput.value = "";
-      renderChat();
-      await callBackendGemini(false);
+      list.forEach(code => {
+        const a = document.createElement("a");
+        a.className = "part-chip";
+        a.href = "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(code + " exploded view OR spare parts");
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "🔎 " + code;
+        partChipsEl.appendChild(a);
+      });
     }
 
-    sendFollowBtn.addEventListener("click", () => sendFollowUp(followInput.value, false));
-    sendWithMeasuresBtn.addEventListener("click", () => sendFollowUp(followInput.value, true));
-    followInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendFollowUp(followInput.value, false);
-    });
-    document.querySelectorAll("[data-quick]").forEach((btn) => {
-      btn.addEventListener("click", () => sendFollowUp(btn.dataset.quick, false));
+    function renderMeasures() {
+      measureListEl.innerHTML = "";
+      if (!measuresState.length) {
+        measureListEl.innerHTML = '<span class="hint">Még nincs rögzített mérés.</span>';
+        return;
+      }
+      measuresState.forEach((m, i) => {
+        const row = document.createElement("div");
+        row.className = "measure-row";
+        row.innerHTML = `<span><strong>${escapeHtml(m.label)}</strong>: ${escapeHtml(m.val)} <em>(${escapeHtml(m.status)})</em></span>`;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "mini-del";
+        del.textContent = "✕";
+        del.addEventListener("click", () => {
+          measuresState.splice(i, 1);
+          renderMeasures();
+        });
+        row.appendChild(del);
+        measureListEl.appendChild(row);
+      });
+    }
+
+    addMeasureBtn.addEventListener("click", () => {
+      const label = mLabelInput.value.trim();
+      const val = mValInput.value.trim();
+      const status = mStatusSelect.value;
+      if (!label && !val) return;
+      measuresState.push({ label: label || "Mérés", val: val || "-", status });
+      mLabelInput.value = "";
+      mValInput.value = "";
+      renderMeasures();
     });
 
-    clearChecklistBtn.addEventListener("click", () => {
-      stepsState = [];
-      renderChecklist();
-    });
+    function buildMeasuresSummary() {
+      if (!measuresState.length) return "";
+      return "\nRögzített mérések / értékek:\n" + measuresState.map(m => `- ${m.label}: ${m.val} [${m.status}]`).join("\n");
+    }
 
-    function loadCases() {
+    function appendMessage(role, text, sources = []) {
+      if (chatEl.classList.contains("hint")) {
+        chatEl.innerHTML = "";
+        chatEl.classList.remove("hint");
+      }
+
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+
+      const top = document.createElement("div");
+      top.className = "msg-top";
+
+      const roleSpan = document.createElement("span");
+      roleSpan.className = "msg-role";
+      roleSpan.textContent = role === "user" ? "Te" : "Asszisztens";
+
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "copy-btn";
+      copyBtn.textContent = "Másolás";
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = "Másolva ✓";
+          setTimeout(() => (copyBtn.textContent = "Másolás"), 1400);
+        } catch {}
+      });
+
+      top.appendChild(roleSpan);
+      top.appendChild(copyBtn);
+
+      const body = document.createElement("div");
+      body.innerHTML = formatMarkdown(text);
+
+      div.appendChild(top);
+      div.appendChild(body);
+
+      if (role === "ai" && Array.isArray(sources) && sources.length > 0) {
+        const srcDiv = document.createElement("div");
+        srcDiv.className = "sources";
+        srcDiv.innerHTML = "<strong>Források:</strong><br>" + sources
+          .map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title || s.uri)}</a>`)
+          .join("<br>");
+        div.appendChild(srcDiv);
+      }
+
+      chatEl.appendChild(div);
+      div.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function getSavedCases() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_CASES) || "[]");
       } catch {
@@ -1450,107 +1253,219 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       }
     }
 
-    function persistCases(list) {
-      localStorage.setItem(STORAGE_CASES, JSON.stringify(list));
-      renderSavedCases();
-    }
-
     function renderSavedCases() {
-      const list = loadCases();
-      if (list.length === 0) {
+      const cases = getSavedCases();
+      savedCasesEl.innerHTML = "";
+      if (!cases.length) {
         savedCasesEl.innerHTML = '<span class="hint">Még nincs mentett eset.</span>';
         return;
       }
-      savedCasesEl.innerHTML = list.map((c, idx) => `
-        <div class="case-pill">
-          <button type="button" data-load-case="${idx}">${c.title.replace(/</g, "&lt;")}</button>
-          <button type="button" class="del-case" data-del-case="${idx}" title="Törlés">×</button>
-        </div>
-      `).join("");
-
-      savedCasesEl.querySelectorAll("[data-load-case]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const item = loadCases()[Number(btn.dataset.loadCase)];
-          if (!item) return;
-          history = item.history || [];
-          stepsState = item.stepsState || [];
-          measuresState = item.measuresState || [];
-          document.getElementById("desc").value = item.desc || "";
-          statusPill.textContent = "Betöltve: " + item.title;
-          renderChat();
+      cases.forEach((c, idx) => {
+        const pill = document.createElement("div");
+        pill.className = "case-pill";
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.textContent = c.title || `Eset #${idx + 1}`;
+        loadBtn.addEventListener("click", () => {
+          document.getElementById("desc").value = c.desc || "";
+          history = Array.isArray(c.history) ? c.history : [];
+          stepsState = Array.isArray(c.stepsState) ? c.stepsState : [];
+          measuresState = Array.isArray(c.measuresState) ? c.measuresState : [];
+          chatEl.innerHTML = "";
+          chatEl.classList.remove("hint");
+          history.forEach(turn => {
+            const textPart = (turn.parts || []).find(p => p.text)?.text || "";
+            if (textPart) appendMessage(turn.role === "user" ? "user" : "ai", textPart);
+          });
+          if (history.length) followUpArea.style.display = "block";
+          renderChecklist();
+          renderMeasures();
+          statusPill.textContent = "Mentett eset betöltve";
         });
-      });
 
-      savedCasesEl.querySelectorAll("[data-del-case]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const listNow = loadCases();
-          listNow.splice(Number(btn.dataset.delCase), 1);
-          persistCases(listNow);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "mini-del";
+        delBtn.textContent = "✕";
+        delBtn.addEventListener("click", () => {
+          const next = getSavedCases().filter((_, i) => i !== idx);
+          localStorage.setItem(STORAGE_CASES, JSON.stringify(next));
+          renderSavedCases();
         });
+
+        pill.appendChild(loadBtn);
+        pill.appendChild(delBtn);
+        savedCasesEl.appendChild(pill);
       });
     }
 
     saveCaseBtn.addEventListener("click", () => {
-      if (history.length === 0) {
-        alert("Nincs aktív elemzés, amit el lehetne menteni.");
-        return;
-      }
-      const desc = document.getElementById("desc").value.trim();
-      const firstLine = (desc || "Műhely-eset").split("\n")[0].slice(0, 34);
-      const list = loadCases();
-      list.unshift({
-        title: `${firstLine} (${new Date().toLocaleDateString("hu-HU")})`,
-        desc,
+      const descVal = document.getElementById("desc").value.trim();
+      if (!descVal && !history.length) return alert("Nincs mit menteni.");
+      const title = (descVal || "Műhely-eset").slice(0, 34) + (descVal.length > 34 ? "…" : "");
+      const cases = getSavedCases();
+      cases.unshift({
+        title,
+        desc: descVal,
         history,
         stepsState,
-        measuresState
+        measuresState,
+        savedAt: new Date().toISOString()
       });
-      persistCases(list.slice(0, 14));
+      localStorage.setItem(STORAGE_CASES, JSON.stringify(cases.slice(0, 12)));
+      renderSavedCases();
       statusPill.textContent = "Eset elmentve";
     });
 
     exportBtn.addEventListener("click", () => {
-      if (history.length === 0) {
-        alert("Nincs exportálható beszélgetés.");
-        return;
+      if (!history.length) return alert("Még nincs exportálható beszélgetés.");
+      const descVal = document.getElementById("desc").value.trim();
+      let md = `# Workshop Pro — Hibadiagnosztika jegyzet\n\n`;
+      if (descVal) md += `**Kiinduló eset:** ${descVal}\n\n`;
+      if (measuresState.length) {
+        md += `## Mérések\n` + measuresState.map(m => `- **${m.label}**: ${m.val} (${m.status})`).join("\n") + `\n\n`;
       }
-      const desc = document.getElementById("desc").value.trim();
-      let md = `# Műhely-diagnosztikai jegyzet\n\n`;
-      if (desc) md += `**Kiinduló eset:** ${desc}\n\n`;
-      if (measuresState.length > 0) {
-        md += `## Mérések és nyomatékok\n`;
-        for (const m of measuresState) {
-          md += `- **${m.label}:** ${m.val} (${m.status})\n`;
-        }
-        md += `\n`;
-      }
-      if (stepsState.length > 0) {
-        md += `## Checklist\n`;
-        for (const s of stepsState) {
-          md += `- [${s.done ? "x" : " "}] ${s.text}\n`;
-        }
-        md += `\n`;
+      if (stepsState.length) {
+        md += `## Checklist\n` + stepsState.map(s => `- [${s.done ? "x" : " "}] ${s.text}`).join("\n") + `\n\n`;
       }
       md += `## Beszélgetés\n\n`;
-      for (const item of history) {
-        const roleLabel = item.role === "user" ? "Felhasználó" : "Asszisztens";
-        const txt = (item.parts || [])
-          .filter(p => typeof p.text === "string")
-          .map(p => p.text)
-          .join("\n\n");
-        const cleanTxt = item.role === "user" && txt.startsWith(systemPrompt)
-          ? (txt.match(/Felhasználói leírás:\s*([\s\S]*)/)?.[1] || "Kép beküldve").trim()
-          : txt;
-        md += `### ${roleLabel}\n${cleanTxt}\n\n`;
-      }
+      history.forEach(turn => {
+        const who = turn.role === "user" ? "### Felhasználó" : "### Asszisztens";
+        const txt = (turn.parts || []).find(p => p.text)?.text || "";
+        md += `${who}\n\n${txt}\n\n`;
+      });
 
       const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `szerviz-jegyzet-${Date.now()}.md`;
+      a.download = "workshop-pro-diagnosztika.md";
       a.click();
       URL.revokeObjectURL(url);
+    });
+
+    clearChecklistBtn.addEventListener("click", () => {
+      stepsState = [];
+      renderChecklist();
+    });
+
+    async function callApi(payload) {
+      const res = await fetch("/api/diagnose", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-user-email": authState.email || "",
+          "x-user-pass": authState.pass || "",
+          "x-trial-used": String(getTrialUsed())
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (res.status === 402) {
+          updatePlanUI();
+          accountModal.style.display = "grid";
+        }
+        throw new Error(data.error?.message || `HTTP ${res.status}`);
+      }
+      if (typeof data.trialUsed === "number") {
+        setTrialUsed(data.trialUsed);
+        updatePlanUI();
+      }
+      return data;
+    }
+
+    startBtn.addEventListener("click", async () => {
+      const rawDesc = document.getElementById("desc").value.trim();
+      const triageText = selectedTriage.size
+        ? "\nMűhely-triázs: " + [...selectedTriage].join(", ")
+        : "";
+      const measuresText = buildMeasuresSummary();
+      const combinedUserText = (rawDesc || "Kérlek azonosítsd a képen látható eszközt/alkatrészt és adj hibamegoldást, robbantott ábra keresési kifejezéseket és lépéseket.") + triageText + measuresText;
+
+      if (!rawDesc && !base64Image) {
+        return alert("Adj meg leírást vagy válassz fotót!");
+      }
+
+      startBtn.disabled = true;
+      statusPill.textContent = "Elemzés folyamatban...";
+      chatEl.innerHTML = "";
+      chatEl.classList.remove("hint");
+      history = [];
+
+      const userParts = [];
+      if (base64Image) {
+        userParts.push({ inlineData: { mimeType, data: base64Image } });
+      }
+      userParts.push({ text: combinedUserText });
+
+      history.push({ role: "user", parts: userParts });
+      appendMessage("user", (rawDesc || "(Csak kép csatolva)") + triageText + measuresText);
+
+      try {
+        const data = await callApi({
+          model: DEFAULT_MODEL,
+          useSearch: useSearchCheckbox.checked,
+          systemPrompt,
+          contents: history
+        });
+        const reply = data.text || "(Nincs válasz)";
+        history.push({ role: "model", parts: [{ text: reply }] });
+        appendMessage("ai", reply, data.sources || []);
+        extractStepsFromText(reply);
+        extractPartChips(reply);
+        followUpArea.style.display = "block";
+        statusPill.textContent = "Kész";
+      } catch (err) {
+        appendMessage("ai", "Hiba: " + err.message);
+        statusPill.textContent = "Hiba történt";
+      } finally {
+        startBtn.disabled = false;
+      }
+    });
+
+    async function sendFollowUp(customText = null, includeMeasures = false) {
+      const msg = (customText ?? followInput.value).trim() + (includeMeasures ? buildMeasuresSummary() : "");
+      if (!msg.trim()) return;
+
+      sendFollowBtn.disabled = true;
+      sendWithMeasuresBtn.disabled = true;
+      statusPill.textContent = "Válasz generálása...";
+      if (!customText) followInput.value = "";
+
+      history.push({ role: "user", parts: [{ text: msg }] });
+      appendMessage("user", msg);
+
+      try {
+        const data = await callApi({
+          model: DEFAULT_MODEL,
+          useSearch: useSearchCheckbox.checked,
+          systemPrompt,
+          contents: history
+        });
+        const reply = data.text || "(Nincs válasz)";
+        history.push({ role: "model", parts: [{ text: reply }] });
+        appendMessage("ai", reply, data.sources || []);
+        extractStepsFromText(reply);
+        extractPartChips(reply);
+        statusPill.textContent = "Kész";
+      } catch (err) {
+        appendMessage("ai", "Hiba: " + err.message);
+        statusPill.textContent = "Hiba történt";
+      } finally {
+        sendFollowBtn.disabled = false;
+        sendWithMeasuresBtn.disabled = false;
+      }
+    }
+
+    sendFollowBtn.addEventListener("click", () => sendFollowUp());
+    sendWithMeasuresBtn.addEventListener("click", () => sendFollowUp(null, true));
+    followInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendFollowUp();
+    });
+
+    document.querySelectorAll("[data-quick]").forEach(btn => {
+      btn.addEventListener("click", () => sendFollowUp(btn.dataset.quick));
     });
 
     resetBtn.addEventListener("click", () => {
@@ -1559,16 +1474,25 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       measuresState = [];
       selectedTriage.clear();
       document.querySelectorAll(".choice-chip.active").forEach(c => c.classList.remove("active"));
+      resetPhotoUI();
       document.getElementById("desc").value = "";
-      resetPhotoState();
+      followInput.value = "";
+      chatEl.innerHTML = "Még nincs elemzés.";
+      chatEl.classList.add("hint");
+      followUpArea.style.display = "none";
       statusPill.textContent = "Készen áll";
-      renderChat();
+      renderChecklist();
+      renderMeasures();
+      partChipsEl.innerHTML = '<span class="hint">Még nincs kigyűjtött kód vagy alkatrész.</span>';
     });
 
-    updatePlanUI();
-    refreshAuthStatus();
     renderSavedCases();
+    renderChecklist();
     renderMeasures();
+    updatePlanUI();
+    if (authState.email || authState.pass) {
+      refreshAuthStatus();
+    }
   </script>
 </body>
 </html>
