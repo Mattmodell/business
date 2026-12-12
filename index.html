@@ -108,6 +108,17 @@
       align-items: center;
     }
 
+    .photo-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8rem;
+      margin-top: 0.35rem;
+    }
+
+    @media (max-width: 780px) {
+      .photo-slots { grid-template-columns: 1fr; }
+    }
+
     .conv-row {
       display: grid;
       grid-template-columns: 1fr 1.25fr auto;
@@ -200,16 +211,13 @@
     }
 
     .upload-zone {
-      margin-top: 0.35rem;
       border: 1.5px dashed #425475;
       background: linear-gradient(180deg, rgba(26, 33, 46, 0.92) 0%, rgba(19, 24, 33, 0.98) 100%);
       border-radius: 14px;
-      padding: 1rem;
+      padding: 0.9rem;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.9rem;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 0.75rem;
       transition: border-color 0.16s ease, background 0.16s ease;
     }
 
@@ -221,53 +229,52 @@
     .upload-left {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
-      min-width: 210px;
+      gap: 0.75rem;
+      min-width: 0;
       flex: 1;
     }
 
     .upload-icon {
-      width: 48px;
-      height: 48px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: rgba(59, 130, 246, 0.18);
       border: 1px solid rgba(96, 165, 250, 0.4);
       display: grid;
       place-items: center;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       flex-shrink: 0;
     }
 
     .upload-title {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       color: #f8fafc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .upload-sub {
-      font-size: 0.83rem;
+      font-size: 0.81rem;
       color: var(--muted);
-      margin-top: 0.14rem;
+      margin-top: 0.12rem;
     }
 
     .upload-actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
       width: 100%;
-    }
-
-    @media (min-width: 640px) {
-      .upload-actions { width: auto; }
     }
 
     .pick-btn {
       flex: 1 1 auto;
       width: auto;
-      min-height: 46px;
-      padding: 0.62rem 1rem;
-      font-size: 0.92rem;
+      min-height: 44px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
       border-radius: 10px;
       background: var(--accent);
       color: #fff;
@@ -286,9 +293,9 @@
 
     .clear-photo-btn {
       width: auto;
-      min-height: 46px;
-      padding: 0.6rem 0.9rem;
-      font-size: 0.88rem;
+      min-height: 44px;
+      padding: 0.52rem 0.75rem;
+      font-size: 0.84rem;
       border-radius: 10px;
       background: rgba(239, 68, 68, 0.14);
       border: 1px solid rgba(248, 113, 113, 0.38);
@@ -298,18 +305,17 @@
     }
 
     .preview-wrap {
-      margin-top: 0.75rem;
       display: none;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.6rem;
+      border-radius: 10px;
+      padding: 0.45rem;
     }
 
     img.preview {
       max-width: 100%;
-      max-height: 250px;
-      border-radius: 9px;
+      max-height: 190px;
+      border-radius: 8px;
       display: block;
     }
 
@@ -807,27 +813,54 @@
   </div>
 
   <div class="box">
-    <label style="margin-top:0;">Fotó (hibakód, adattábla, alkatrész, fék, váltó, teleszkóp...)</label>
-    <input id="galleryInput" class="sr-file-input" type="file" accept="image/*" />
-    <input id="cameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
+    <label style="margin-top:0;">Fotók (1. adattábla/típus és 2. hibás/szerelendő rész)</label>
 
-    <div id="uploadZone" class="upload-zone">
-      <div class="upload-left">
-        <div class="upload-icon">📷</div>
-        <div>
-          <div class="upload-title" id="uploadTitle">Válassz forrást a fotóhoz</div>
-          <div class="upload-sub" id="photoInfo">Galéria/fájl vagy kamera • Automatikus tömörítés</div>
+    <div class="photo-slots">
+      <!-- 1. Fotó: Adattábla / típus -->
+      <div>
+        <input id="tagGalleryInput" class="sr-file-input" type="file" accept="image/*" />
+        <input id="tagCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
+        <div id="tagZone" class="upload-zone">
+          <div class="upload-left">
+            <div class="upload-icon">🏷️</div>
+            <div style="min-width:0;">
+              <div class="upload-title" id="tagTitle">1. Adattábla / Típus</div>
+              <div class="upload-sub" id="tagInfo">Opcionális • Galéria vagy kamera</div>
+            </div>
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="pick-btn" id="pickTagGalleryBtn">Galéria</button>
+            <button type="button" class="pick-btn secondary-pick" id="pickTagCameraBtn">Kamera</button>
+            <button type="button" class="clear-photo-btn" id="clearTagBtn">Törlés</button>
+          </div>
+          <div id="tagPreviewWrap" class="preview-wrap">
+            <img id="tagPreview" class="preview" alt="Adattábla előnézet" />
+          </div>
         </div>
       </div>
-      <div class="upload-actions">
-        <button type="button" class="pick-btn" id="pickGalleryBtn">Galéria / Fájl</button>
-        <button type="button" class="pick-btn secondary-pick" id="pickCameraBtn">Kamera</button>
-        <button type="button" class="clear-photo-btn" id="clearPhotoBtn">Kép törlése</button>
-      </div>
-    </div>
 
-    <div id="previewWrap" class="preview-wrap">
-      <img id="preview" class="preview" alt="Előnézet" />
+      <!-- 2. Fotó: Hibás / szerelendő rész -->
+      <div>
+        <input id="faultGalleryInput" class="sr-file-input" type="file" accept="image/*" />
+        <input id="faultCameraInput" class="sr-file-input" type="file" accept="image/*" capture="environment" />
+        <div id="faultZone" class="upload-zone">
+          <div class="upload-left">
+            <div class="upload-icon">🔧</div>
+            <div style="min-width:0;">
+              <div class="upload-title" id="faultTitle">2. Hibás / Szerelendő rész</div>
+              <div class="upload-sub" id="faultInfo">Galéria vagy kamera • Automatikus tömörítés</div>
+            </div>
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="pick-btn" id="pickFaultGalleryBtn">Galéria</button>
+            <button type="button" class="pick-btn secondary-pick" id="pickFaultCameraBtn">Kamera</button>
+            <button type="button" class="clear-photo-btn" id="clearFaultBtn">Törlés</button>
+          </div>
+          <div id="faultPreviewWrap" class="preview-wrap">
+            <img id="faultPreview" class="preview" alt="Hibás rész előnézet" />
+          </div>
+        </div>
+      </div>
     </div>
 
     <label class="checkbox-row" for="useSearch">
@@ -1053,16 +1086,6 @@
     const logoutAccountBtn = document.getElementById("logoutAccountBtn");
 
     const sampleBtn = document.getElementById("sampleBtn");
-    const galleryInput = document.getElementById("galleryInput");
-    const cameraInput = document.getElementById("cameraInput");
-    const uploadZone = document.getElementById("uploadZone");
-    const pickGalleryBtn = document.getElementById("pickGalleryBtn");
-    const pickCameraBtn = document.getElementById("pickCameraBtn");
-    const clearPhotoBtn = document.getElementById("clearPhotoBtn");
-    const uploadTitle = document.getElementById("uploadTitle");
-    const photoInfo = document.getElementById("photoInfo");
-    const previewWrap = document.getElementById("previewWrap");
-    const preview = document.getElementById("preview");
     const chatEl = document.getElementById("chat");
     const checklistEl = document.getElementById("checklist");
     const progressPill = document.getElementById("progressPill");
@@ -1097,8 +1120,43 @@
     const sendFollowBtn = document.getElementById("sendFollowBtn");
     const useSearchCheckbox = document.getElementById("useSearch");
 
-    let base64Image = null;
-    let mimeType = null;
+    const photoSlots = {
+      tag: {
+        base64: null,
+        mimeType: null,
+        defaultTitle: "1. Adattábla / Típus",
+        defaultInfo: "Opcionális • Galéria vagy kamera",
+        prefixLabel: "Adattábla/típus",
+        galleryInput: document.getElementById("tagGalleryInput"),
+        cameraInput: document.getElementById("tagCameraInput"),
+        zone: document.getElementById("tagZone"),
+        pickGalleryBtn: document.getElementById("pickTagGalleryBtn"),
+        pickCameraBtn: document.getElementById("pickTagCameraBtn"),
+        clearBtn: document.getElementById("clearTagBtn"),
+        titleEl: document.getElementById("tagTitle"),
+        infoEl: document.getElementById("tagInfo"),
+        previewWrap: document.getElementById("tagPreviewWrap"),
+        previewImg: document.getElementById("tagPreview")
+      },
+      fault: {
+        base64: null,
+        mimeType: null,
+        defaultTitle: "2. Hibás / Szerelendő rész",
+        defaultInfo: "Galéria vagy kamera • Automatikus tömörítés",
+        prefixLabel: "Hibás/szerelendő rész",
+        galleryInput: document.getElementById("faultGalleryInput"),
+        cameraInput: document.getElementById("faultCameraInput"),
+        zone: document.getElementById("faultZone"),
+        pickGalleryBtn: document.getElementById("pickFaultGalleryBtn"),
+        pickCameraBtn: document.getElementById("pickFaultCameraBtn"),
+        clearBtn: document.getElementById("clearFaultBtn"),
+        titleEl: document.getElementById("faultTitle"),
+        infoEl: document.getElementById("faultInfo"),
+        previewWrap: document.getElementById("faultPreviewWrap"),
+        previewImg: document.getElementById("faultPreview")
+      }
+    };
+
     let history = [];
     let stepsState = [];
     let measuresState = [];
@@ -1211,7 +1269,7 @@
     const systemPrompt = `
 Te egy gyakorlatias műszaki diagnosztikai, robbantott-ábra kereső és hibamegoldó asszisztens vagy.
 Bármilyen tárgyról, gépről, szerszámról, járműről vagy kerékpár-alkatrészről legyen szó:
-1. Azonosítsd a képről és/vagy leírásból a pontos eszközt, márkát, típust/kódot vagy hibakódot. Ha a kép homályos, kicsi vagy nem egyértelmű, jelezd, mit érdemes közelebbről lefotózni vagy pontosítani, és sorold fel a legesélyesebb típusokat.
+1. Azonosítsd a képről (ha több kép jött, külön figyelve az adattábla/típus fotót és a hibás/szerelendő rész fotóját) és/vagy leírásból a pontos eszközt, márkát, típust/kódot vagy hibakódot. Ha a kép homályos, kicsi vagy nem egyértelmű, jelezd, mit érdemes közelebbről lefotózni vagy pontosítani, és sorold fel a legesélyesebb típusokat.
 2. Magyarázd el a hiba vagy karbantartás lényegét, a várható okokat és a biztonsági tudnivalókat (nyomás, áram, rugó/feszültség, fék/futómű, speciális kenőanyagok, kifolyó folyadék). Ha a gép lefektetése vagy megdöntése szóba kerül, mindig emlékeztess a folyadék/víz előzetes leengedésére és arra, hogy a típus/elektronika elhelyezkedése miatt melyik oldalra biztonságos fektetni. Kritikus alkatrészeknél mindig jelezd, hogy a hivatalos kézikönyv / szakember az irányadó.
 3. Ha kerékpárról vagy alkatrészről van szó, külön emeld ki a részegység pontos azonosítóját (fék, váltó, teleszkóp, agy, csapágy, rugóstag, szabadonfutó/ratchet), mert a robbantott ábra ehhez tartozik.
 4. Sorold fel a szükséges szerszámokat és anyagokat, majd adj logikus, sorrendi, lépésről lépésre haladó útmutatót (hibakeresés/szétszedés, ellenőrzés, összeszerelés/beállítás). Ne vágd le mesterségesen, ha több lépés kell a biztonságos végigvitelhez, de maradj tömör és gyakorlatias.
@@ -1285,75 +1343,82 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       };
     }
 
-    function resetPhotoUI() {
-      base64Image = null;
-      mimeType = null;
-      galleryInput.value = "";
-      cameraInput.value = "";
-      preview.src = "";
-      previewWrap.style.display = "none";
-      clearPhotoBtn.style.display = "none";
-      uploadTitle.textContent = "Válassz forrást a fotóhoz";
-      photoInfo.textContent = "Galéria/fájl vagy kamera • Automatikus tömörítés";
+    function resetSlotUI(slotKey) {
+      const s = photoSlots[slotKey];
+      s.base64 = null;
+      s.mimeType = null;
+      s.galleryInput.value = "";
+      s.cameraInput.value = "";
+      s.previewImg.src = "";
+      s.previewWrap.style.display = "none";
+      s.clearBtn.style.display = "none";
+      s.titleEl.textContent = s.defaultTitle;
+      s.infoEl.textContent = s.defaultInfo;
     }
 
-    async function handleFile(file, sourceLabel = "") {
+    function resetAllPhotosUI() {
+      resetSlotUI("tag");
+      resetSlotUI("fault");
+    }
+
+    async function handleSlotFile(slotKey, file, sourceLabel = "") {
+      const s = photoSlots[slotKey];
       if (!file || !file.type.startsWith("image/")) return;
-      photoInfo.textContent = "Kép tömörítése...";
+      s.infoEl.textContent = "Kép tömörítése...";
       try {
         const compressed = await compressImage(file);
-        base64Image = compressed.base64;
-        mimeType = compressed.mimeType;
-        preview.src = compressed.dataUrl;
-        previewWrap.style.display = "block";
-        clearPhotoBtn.style.display = "inline-block";
-        uploadTitle.textContent = file.name || "Kiválasztott fotó";
+        s.base64 = compressed.base64;
+        s.mimeType = compressed.mimeType;
+        s.previewImg.src = compressed.dataUrl;
+        s.previewWrap.style.display = "block";
+        s.clearBtn.style.display = "inline-block";
+        s.titleEl.textContent = file.name || s.defaultTitle;
         const prefix = sourceLabel ? `${sourceLabel} • ` : "";
-        photoInfo.textContent = `${prefix}${compressed.width}×${compressed.height}px, JPEG`;
+        s.infoEl.textContent = `${prefix}${compressed.width}×${compressed.height}px, JPEG`;
       } catch {
         alert("A kép feldolgozása nem sikerült.");
-        resetPhotoUI();
+        resetSlotUI(slotKey);
       }
     }
 
-    pickGalleryBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      galleryInput.click();
+    Object.keys(photoSlots).forEach((key) => {
+      const s = photoSlots[key];
+      s.pickGalleryBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        s.galleryInput.click();
+      });
+      s.pickCameraBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        s.cameraInput.click();
+      });
+      s.galleryInput.addEventListener("change", async (e) => {
+        await handleSlotFile(key, e.target.files?.[0], "Galéria");
+      });
+      s.cameraInput.addEventListener("change", async (e) => {
+        await handleSlotFile(key, e.target.files?.[0], "Kamera");
+      });
+      s.zone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        s.zone.classList.add("dragover");
+      });
+      s.zone.addEventListener("dragleave", () => {
+        s.zone.classList.remove("dragover");
+      });
+      s.zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        s.zone.classList.remove("dragover");
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleSlotFile(key, file, "Húzott kép");
+      });
+      s.clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        resetSlotUI(key);
+      });
     });
 
-    pickCameraBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      cameraInput.click();
-    });
-
-    galleryInput.addEventListener("change", async (e) => {
-      await handleFile(e.target.files?.[0], "Galéria/Fájl");
-    });
-
-    cameraInput.addEventListener("change", async (e) => {
-      await handleFile(e.target.files?.[0], "Kamera");
-    });
-
-    uploadZone.addEventListener("dragover", (e) => {
-      e.preventDefault();
-      uploadZone.classList.add("dragover");
-    });
-
-    uploadZone.addEventListener("dragleave", () => {
-      uploadZone.classList.remove("dragover");
-    });
-
-    uploadZone.addEventListener("drop", (e) => {
-      e.preventDefault();
-      uploadZone.classList.remove("dragover");
-      const file = e.dataTransfer?.files?.[0];
-      if (file) handleFile(file, "Húzott kép");
-    });
-
-    clearPhotoBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      resetPhotoUI();
-    });
+    function hasAnyPhoto() {
+      return Boolean(photoSlots.tag.base64 || photoSlots.fault.base64);
+    }
 
     function renderChecklist() {
       checklistEl.innerHTML = "";
@@ -1870,10 +1935,16 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         ? "\nMűhely-triázs: " + [...selectedTriage].join(", ")
         : "";
       const measuresText = buildMeasuresSummary();
-      const combinedUserText = (rawDesc || "Kérlek azonosítsd a képen látható eszközt/alkatrészt és adj hibamegoldást, robbantott ábra keresési kifejezéseket és lépéseket.") + triageText + measuresText;
 
-      if (!rawDesc && !base64Image) {
-        return alert("Adj meg leírást vagy válassz fotót!");
+      const attachedLabels = [];
+      if (photoSlots.tag.base64) attachedLabels.push("adattábla/típus fotó");
+      if (photoSlots.fault.base64) attachedLabels.push("hibás/szerelendő rész fotó");
+      const photoNote = attachedLabels.length ? `\nCsatolt képek: ${attachedLabels.join(" + ")}` : "";
+
+      const combinedUserText = (rawDesc || "Kérlek azonosítsd a képen látható eszközt/alkatrészt és adj hibamegoldást, robbantott ábra keresési kifejezéseket és lépéseket.") + photoNote + triageText + measuresText;
+
+      if (!rawDesc && !hasAnyPhoto()) {
+        return alert("Adj meg leírást vagy válassz legalább egy fotót!");
       }
 
       startBtn.disabled = true;
@@ -1883,13 +1954,18 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       history = [];
 
       const userParts = [];
-      if (base64Image) {
-        userParts.push({ inlineData: { mimeType, data: base64Image } });
+      if (photoSlots.tag.base64) {
+        userParts.push({ text: "[Kép 1: Adattábla / típus / jelölés]" });
+        userParts.push({ inlineData: { mimeType: photoSlots.tag.mimeType, data: photoSlots.tag.base64 } });
+      }
+      if (photoSlots.fault.base64) {
+        userParts.push({ text: "[Kép 2: Hibás / szerelendő alkatrész vagy részlet]" });
+        userParts.push({ inlineData: { mimeType: photoSlots.fault.mimeType, data: photoSlots.fault.base64 } });
       }
       userParts.push({ text: combinedUserText });
 
       history.push({ role: "user", parts: userParts });
-      appendMessage("user", (rawDesc || "(Csak kép csatolva)") + triageText + measuresText);
+      appendMessage("user", (rawDesc || "(Csak kép csatolva)") + photoNote + triageText + measuresText);
 
       try {
         const data = await callApi({
@@ -1964,7 +2040,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       detectedCodes = [];
       selectedTriage.clear();
       document.querySelectorAll(".choice-chip.active").forEach(c => c.classList.remove("active"));
-      resetPhotoUI();
+      resetAllPhotosUI();
       document.getElementById("desc").value = "";
       followInput.value = "";
       sheetPreview.textContent = "";
