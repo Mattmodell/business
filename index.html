@@ -1349,31 +1349,39 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       renderChecklist();
     });
 
-    async function callApi(payload) {
-      const res = await fetch("/api/diagnose", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-user-email": authState.email || "",
-          "x-user-pass": authState.pass || "",
-          "x-trial-used": String(getTrialUsed())
-        },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        if (res.status === 402) {
-          updatePlanUI();
-          accountModal.style.display = "grid";
-        }
-        throw new Error(data.error?.message || `HTTP ${res.status}`);
-      }
-      if (typeof data.trialUsed === "number") {
-        setTrialUsed(data.trialUsed);
-        updatePlanUI();
-      }
-      return data;
+   async function callApi(payload) {
+  const res = await fetch("/api/diagnose", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-user-email": authState.email || "",
+      "x-user-pass": authState.pass || "",
+      "x-trial-used": String(getTrialUsed())
+    },
+    body: JSON.stringify(payload)
+  });
+
+  const rawText = await res.text();
+  let data = null;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    throw new Error(`Szerver válasz (${res.status}): ${rawText.slice(0, 120) || "nem JSON"}`);
+  }
+
+  if (!res.ok) {
+    if (res.status === 402) {
+      updatePlanUI();
+      accountModal.style.display = "grid";
     }
+    throw new Error(data.error?.message || `HTTP ${res.status}`);
+  }
+  if (typeof data.trialUsed === "number") {
+    setTrialUsed(data.trialUsed);
+    updatePlanUI();
+  }
+  return data;
+}
 
     startBtn.addEventListener("click", async () => {
       const rawDesc = document.getElementById("desc").value.trim();
