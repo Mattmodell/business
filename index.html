@@ -22,6 +22,7 @@
       --accent-soft: rgba(59, 130, 246, 0.22);
       --pro: #a855f7;
       --ok: #22c55e;
+      --warn: #f59e0b;
       --user-bg: #152236;
       --user-border: #38bdf8;
       --ai-bg: #111b18;
@@ -385,6 +386,38 @@
       accent-color: var(--accent);
     }
 
+    .workshop-live-bar {
+      display: none;
+      margin-bottom: 0.85rem;
+      padding: 0.8rem 0.9rem;
+      border-radius: 12px;
+      background: rgba(26, 33, 46, 0.95);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .live-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.45rem;
+    }
+
+    .live-tag {
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 0.24rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #dbeafe;
+    }
+
+    .live-tag.warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+    }
+
     .prompt-choices-box {
       margin-top: 0.85rem;
       padding: 0.85rem;
@@ -683,7 +716,7 @@
   <div class="header">
     <div>
       <h1>Workshop Pro — Hibadiagnosztika</h1>
-      <p class="subtitle">Fiókhoz mentett fotók &amp; előzmények, Ctrl+V beillesztés, legördülő opciók (+ Egyéb), haladásjelölő és diktálás.</p>
+      <p class="subtitle">Fiókhoz mentett fotók &amp; előzmények, Ctrl+V beillesztés, legördülő opciók (+ Egyéb), haladásjelölő és összerakási ellenőrzés.</p>
     </div>
     <div class="header-actions">
       <span id="accountBadge" class="status-pill">Fiók: Vendég</span>
@@ -784,6 +817,11 @@
           <span id="statusPill" class="status-pill">Készen áll</span>
         </div>
 
+        <div id="workshopLiveBar" class="workshop-live-bar">
+          <div style="font-size:0.84rem; font-weight:800; color:#fde68a;">🛠️ Élő műhely-összefoglaló (felismert alkatrészek &amp; figyelmeztetések)</div>
+          <div id="liveTagsRow" class="live-tags-row"></div>
+        </div>
+
         <div id="bookmarkBanner" class="bookmark-banner">
           <span id="bookmarkText">📍 Megjelölt pont: még nincs.</span>
           <button type="button" class="link-btn" id="continueFromBookmarkBtn">Folytatás innen</button>
@@ -826,6 +864,7 @@
           <div class="quick-btns">
             <button type="button" data-quick="Megcsináltam ezt a lépést, mi a következő lépés a javításban?">Következő lépés</button>
             <button type="button" data-quick="Elakadtam ennél a lépésnél, adj biztonságos alternatívát!">Elakadtam</button>
+            <button type="button" data-quick="Adj egy fordított sorrendű összerakási és végső ellenőrző listát (tömítések, kenés, kotyogás/szorulás, próba), hogy semmi ne maradjon ki és ne húzzak túl semmit!">Összerakás &amp; ellenőrzés</button>
             <button type="button" data-quick="Adj még pontosabb robbantott ábra keresési kifejezéseket, gyári cikkszámokat/jelöléseket és közvetlen Google Képek (tbm=isch) kereső linkeket a robbantott ábrához és az alkatrészekhez.">Robbantott ábra képek</button>
           </div>
         </div>
@@ -861,7 +900,7 @@
     }
 
     const DEFAULT_MODEL = "gemini-3.5-flash-lite";
-    const STORAGE_ACCOUNT_CASES_PREFIX = "workshop_pro_account_cases_v3::";
+    const STORAGE_ACCOUNT_CASES_PREFIX = "workshop_pro_account_cases_v4::";
     const STORAGE_AUTH = "workshop_pro_auth_v1";
     const STORAGE_TRIAL = "workshop_pro_trial_used_v1";
 
@@ -905,6 +944,9 @@
     const dictateDescBtn = document.getElementById("dictateDescBtn");
     const dictateFollowBtn = document.getElementById("dictateFollowBtn");
     const pasteTargetHint = document.getElementById("pasteTargetHint");
+
+    const workshopLiveBar = document.getElementById("workshopLiveBar");
+    const liveTagsRow = document.getElementById("liveTagsRow");
 
     const chatEl = document.getElementById("chat");
     const bookmarkBanner = document.getElementById("bookmarkBanner");
@@ -974,7 +1016,7 @@
     let history = [];
     let activeCaseId = null;
     let stagedOptions = [];
-    let currentBookmark = null; // { index, excerpt }
+    let currentBookmark = null;
 
     let authState = {
       email: "",
@@ -987,6 +1029,54 @@
       const savedAuth = JSON.parse(localStorage.getItem(STORAGE_AUTH) || "null");
       if (savedAuth) authState = { ...authState, ...savedAuth };
     } catch {}
+
+    function updateWorkshopLiveSummary() {
+      const aiTexts = history
+        .filter(h => h.role === "model")
+        .map(h => (h.parts || []).find(p => p.text)?.text || "")
+        .join("\n");
+
+      if (!aiTexts.trim()) {
+        workshopLiveBar.style.display = "none";
+        liveTagsRow.innerHTML = "";
+        return;
+      }
+
+      const bearings = [...new Set((aiTexts.match(/\b(?:6[0289]\d{1,2}|16\d{2}|618\d{2}|619\d{2}|MR\d{3,4}|608)\b/g) || []))].slice(0, 6);
+      const cautions = [];
+      if (/zsír|olaj|kenő|ratchet|racsni/i.test(aiTexts) && /ne\s+használ|tilos|kerül/i.test(aiTexts)) {
+        cautions.push("Kenőanyag-figyelmeztetés");
+      }
+      if (/feszültség|áram|nyomás|leenged|fektet/i.test(aiTexts)) {
+        cautions.push("Biztonsági / folyadék- / feszültség-ügyelet");
+      }
+      if (/tömítés|porvédő|irány|szorul|kotyog/i.test(aiTexts)) {
+        cautions.push("Tömítésirány & illesztés");
+      }
+
+      liveTagsRow.innerHTML = "";
+      bearings.forEach(b => {
+        const span = document.createElement("span");
+        span.className = "live-tag";
+        span.textContent = `⚙️ Csapágy/kód: ${b}`;
+        liveTagsRow.appendChild(span);
+      });
+      cautions.forEach(c => {
+        const span = document.createElement("span");
+        span.className = "live-tag warn";
+        span.textContent = `⚠️ ${c}`;
+        liveTagsRow.appendChild(span);
+      });
+
+      if (!bearings.length && !cautions.length) {
+        const span = document.createElement("span");
+        span.className = "live-tag";
+        span.textContent = "Aktív hibadiagnosztika — haladj lépésről lépésre";
+        liveTagsRow.appendChild(span);
+      }
+
+      workshopLiveBar.style.display = "block";
+    }
 
     function setPasteTarget(slotKey) {
       activePasteSlot = slotKey === "fault" ? "fault" : "tag";
@@ -1585,6 +1675,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
           appendMessage(turn.role === "user" ? "user" : "ai", textPart, [], idx);
         }
       });
+      updateWorkshopLiveSummary();
     }
 
     function getAccountCases(accountKey = getAccountKey()) {
@@ -1601,7 +1692,6 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       try {
         localStorage.setItem(key, JSON.stringify(trimmed));
       } catch {
-        // Ha megtelt a localStorage a fotók miatt, elhagyjuk a régebbi esetek képeit
         const lighter = trimmed.map((c, i) => i === 0 ? c : { ...c, photos: null });
         try {
           localStorage.setItem(key, JSON.stringify(lighter));
@@ -1819,6 +1909,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       stagedOptions = [];
       renderStagedOptions();
       updateBookmarkBanner();
+      workshopLiveBar.style.display = "none";
 
       startBtn.disabled = true;
       statusPill.textContent = "Elemzés folyamatban...";
@@ -1850,6 +1941,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         const reply = data.text || "(Nincs válasz)";
         history.push({ role: "model", parts: [{ text: reply }] });
         appendMessage("ai", reply, data.sources || [], history.length - 1);
+        updateWorkshopLiveSummary();
         renderDynamicDropdown(reply);
         followUpArea.style.display = "block";
         persistCurrentCaseToAccount(false);
@@ -1883,7 +1975,9 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
         const reply = data.text || "(Nincs válasz)";
         history.push({ role: "model", parts: [{ text: reply }] });
         appendMessage("ai", reply, data.sources || [], history.length - 1);
+        updateWorkshopLiveSummary();
         renderDynamicDropdown(reply);
+        followUpArea.style.display = "block";
         persistCurrentCaseToAccount(false);
         statusPill.textContent = "Kész";
       } catch (err) {
@@ -1910,6 +2004,7 @@ Válaszolj magyarul, átláthatóan, lényegre törően.
       stagedOptions = [];
       renderStagedOptions();
       updateBookmarkBanner();
+      workshopLiveBar.style.display = "none";
       resetAllPhotosUI();
       document.getElementById("desc").value = "";
       followInput.value = "";
